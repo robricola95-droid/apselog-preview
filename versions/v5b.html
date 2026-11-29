@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apselog v5b</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:#12100f;color:#e8e1d0;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 18px;background:#0b0908;border-bottom:1px solid #29231f}
+.bar-title{font-size:13px;letter-spacing:.04em;color:#c2bab0}
+.group{display:inline-flex;gap:6px}
+.group label{min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #38312c;font-size:13px;color:#d0c8b9;cursor:pointer;user-select:none;transition:border-color 150ms ease,color 150ms ease}
+@media(hover:hover)and(pointer:fine){.group label:hover{border-color:#8a8072;color:#f0e9da}}
+#vp-desk:focus-visible~.bar label[for="vp-desk"],#vp-phone:focus-visible~.bar label[for="vp-phone"]{outline:2px solid #e56b6b;outline-offset:2px}
+#vp-desk:checked~.bar label[for="vp-desk"],#vp-phone:checked~.bar label[for="vp-phone"]{background:#ece7dc;color:#13100e;border-color:#ece7dc;font-weight:600}
+.canvas{min-height:calc(100vh - 61px);display:flex;justify-content:center;align-items:stretch}
+#vp-phone:checked~.canvas{padding:20px 16px 40px;align-items:flex-start}
+.page{--bg:#0b090a;--ink:#e8e1d0;--accent:#e56b6b;--icon-bg:#161513;--icon-border:#4a4038;--wm-size:24px;--wm-weight:500;--wm-tracking:.10em;--link-size:12px;--link-tracking:.03em;--page-margin:clamp(16px,2.8vw,40px);--icon-gap:clamp(12px,2.8vw,34px);position:relative;width:100%;height:calc(100vh - 61px);min-height:470px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+#vp-phone:checked~.canvas .page{width:390px;max-width:100%;height:750px;min-height:750px;border:1px solid #3c342e}
+@media(max-width:422px){#vp-phone:checked~.canvas{padding:0}#vp-phone:checked~.canvas .page{border:0}}
+.head{position:absolute;top:0;left:0;right:0;z-index:4;padding:clamp(10px,1.6vw,20px) var(--page-margin);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.head a{pointer-events:auto}
+.wm{margin:0;font-size:var(--wm-size);font-weight:var(--wm-weight);letter-spacing:var(--wm-tracking);line-height:1}
+.wm a{color:var(--ink);text-decoration:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;transition:color 150ms ease}
+.wm a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;color:#f6f1e4}
+@media(hover:hover)and(pointer:fine){.wm a:hover{color:#f6f1e4}}
+.mark{width:7px;height:7px;background:var(--accent);display:inline-block}
+.scene-wrap{position:relative;flex:1 1 auto;width:100%;overflow:hidden;background:#0b090a}
+.art-full{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;shape-rendering:geometricPrecision}
+.tw-1{animation:tw-a 3.6s ease-in-out infinite}.tw-2{animation:tw-b 4.9s ease-in-out infinite 1.2s}
+.tw-3{animation:tw-a 6.4s ease-in-out infinite 2.5s}.tw-4{animation:tw-b 5.3s ease-in-out infinite .6s}
+.tw-s{transform-box:fill-box;transform-origin:center;animation:glint-p 4.5s ease-in-out infinite}
+.tw-s2{transform-box:fill-box;transform-origin:center;animation:glint-p 5.8s ease-in-out infinite 1.9s}
+@keyframes tw-a{0%,100%{opacity:.95}50%{opacity:.34}}
+@keyframes tw-b{0%,100%{opacity:.40}50%{opacity:1}}
+@keyframes glint-p{0%,100%{opacity:.96;transform:scale(1)}50%{opacity:.50;transform:scale(.85)}}
+.flame-live{transform-box:fill-box;transform-origin:50% 92%;animation:fl-b 2.7s ease-in-out infinite}
+.flame-aura{transform-box:fill-box;transform-origin:center;animation:au-b 2.7s ease-in-out infinite}
+@keyframes fl-b{0%,100%{transform:scale(1,1);opacity:.95}50%{transform:scale(.95,1.06);opacity:1}}
+@keyframes au-b{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.04);opacity:1}}
+.foot{position:relative;z-index:3;flex:0 0 auto;background:rgba(15,12,11,.60);border-top:1px solid rgba(232,225,208,.14);padding:clamp(10px,1.4vw,15px) var(--page-margin) clamp(8px,1.1vw,12px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.nav{list-style:none;margin:0;padding:0;width:100%;max-width:min(760px,100%,82vh);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--icon-gap)}
+.nav a{width:100%;min-height:44px;min-width:44px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:6px;transition:transform 150ms ease}
+.icon{width:100%;aspect-ratio:1/1;background:var(--icon-bg);border:1px solid var(--icon-border);display:block;overflow:hidden;transition:border-color 150ms ease}
+.icon svg{width:100%;height:100%;display:block}
+.label{font-size:var(--link-size);letter-spacing:var(--link-tracking);line-height:1.25;display:inline-flex;align-items:center;gap:6px}
+.dot{width:5px;height:5px;background:var(--accent);display:inline-block;flex:0 0 auto;opacity:0;transform:scale(.6);transition:opacity 150ms ease,transform 150ms ease}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;transform:translateY(-2px)}
+.nav a:focus-visible .icon{border-color:var(--accent)}.nav a:focus-visible .dot{opacity:1;transform:scale(1)}
+@media(hover:hover)and(pointer:fine){.nav a:hover{transform:translateY(-2px)}.nav a:hover .icon{border-color:var(--accent)}.nav a:hover .dot{opacity:1;transform:scale(1)}}
+.foot-meta{width:100%;max-width:min(760px,100%,82vh);display:flex;justify-content:flex-end}
+.note{font-size:11px;letter-spacing:.06em;color:#b2aa9c}
+#vp-phone:checked~.canvas .head{padding:12px 16px}
+#vp-phone:checked~.canvas .art-full{inset:auto auto 0 50%;transform:translateX(-50%);width:720px;height:100%}
+#vp-phone:checked~.canvas .foot{padding:10px 14px;gap:6px}
+#vp-phone:checked~.canvas .nav{max-width:100%;gap:10px}
+#vp-phone:checked~.canvas .label{font-size:10px;letter-spacing:.01em}
+#vp-phone:checked~.canvas .dot{display:none}
+@media(max-width:600px){.head{padding:12px 16px}.art-full{inset:auto auto 0 50%;transform:translateX(-50%);width:184%;height:100%}.foot{padding:10px 14px;gap:6px}.nav{max-width:100%;gap:10px}.label{font-size:10px;letter-spacing:.01em}.dot{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Tumblr cube (replaces the journal icon): six blurred snapshots of r9bby.tumblr.com, drag to spin, click opens the blog */
+.tc-icon{container-type:inline-size;perspective:600px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.tc-icon.tc-drag{cursor:grabbing}
+.tc-cube{--s:50cqw;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;
+  transform:rotateX(-20deg) rotateY(-35deg)}
+.tc-face{position:absolute;inset:0;background-size:cover;backface-visibility:hidden;outline:1px solid #0b0908}
+.tc-f1{transform:translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_1.jpg)}
+.tc-f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_2.jpg);filter:brightness(.62)}
+.tc-f3{transform:rotateY(180deg) translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_3.jpg);filter:brightness(.5)}
+.tc-f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_4.jpg);filter:brightness(.78)}
+.tc-f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_5.jpg);filter:brightness(.9)}
+.tc-f6{transform:rotateX(90deg) translateZ(calc(var(--s)/2));background-image:url(assets/tumblr-cube/face_6.jpg);filter:brightness(.4)}
+.tc-f1{filter:brightness(.84)}
+
+/* v4b: no boxes around the bottom icons (focus ring instead of the old border highlight) */
+.nav .icon{border:0;background:transparent;overflow:visible}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+/* the cube now tumbles every way, so fixed per-side shading would look wrong: near-even, slightly dimmed sides */
+.tc-f1,.tc-f3,.tc-f5{filter:brightness(.88)}
+.tc-f2,.tc-f4,.tc-f6{filter:brightness(.78)}
+
+/* phone preview copy: no Desktop/Phone switch, fills the screen */
+.bar{display:none!important}
+.canvas{min-height:0}
+.page{height:100vh;height:100dvh;min-height:420px}
+</style>
+</head>
+<body>
+<input type="radio" name="vp" id="vp-desk" checked class="sr-only">
+<input type="radio" name="vp" id="vp-phone" class="sr-only">
+<nav class="bar" aria-label="Preview size">
+  <div class="bar-title">apselog · Engraved Terrace (terrace-fine) + Tumblr cube</div>
+  <div class="group" role="group" aria-label="Screen size">
+    <label for="vp-desk">Desktop</label>
+    <label for="vp-phone">Phone (390 px)</label>
+  </div>
+</nav>
+<main class="canvas">
+  <div class="page">
+    <header class="head">
+      <h1 class="wm"><a href="#top">apselog</a></h1>
+      <span class="mark" aria-hidden="true"></span>
+    </header>
+    <div class="scene-wrap" aria-hidden="true">
+      <svg class="art-full" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax meet" overflow="visible">
+<defs>
+<!-- High-frequency stone micro-grain applied ONLY to dedicated substrate overlays (never rasterizing vector linework) -->
+<filter id="f-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.62 0.72" numOctaves="3" seed="29" result="s"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.038 0.075" numOctaves="3" seed="11" result="m"/>
+<feBlend in="s" in2="m" mode="multiply" result="g"/>
+<feColorMatrix in="g" type="matrix" values=".42 0 0 0 -.05 0 .39 0 0 -.045 0 0 .35 0 -.04 0 0 0 .22 0"/>
+</filter>
+
+<!-- Sky, lunar halo & ocean gradients -->
+<linearGradient id="g-sky" x1="0" y1="-380" x2="0" y2="294" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#060609"/><stop offset="32%" stop-color="#0a090d"/><stop offset="64%" stop-color="#100e11"/><stop offset="88%" stop-color="#171314"/><stop offset="100%" stop-color="#201b19"/></linearGradient>
+<radialGradient id="g-hal" cx="748" cy="176" r="310" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f5f0e6" stop-opacity=".36"/><stop offset="14%" stop-color="#eae4d7" stop-opacity=".24"/><stop offset="30%" stop-color="#dcd7ca" stop-opacity=".12"/><stop offset="52%" stop-color="#c6c1b6" stop-opacity=".045"/><stop offset="78%" stop-color="#9e9990" stop-opacity=".012"/><stop offset="100%" stop-color="#0b090a" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-md" cx="741" cy="168" r="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fdfaf2"/><stop offset="54%" stop-color="#efe9dc"/><stop offset="86%" stop-color="#dad4c6"/><stop offset="100%" stop-color="#bfb9ad"/></radialGradient>
+<pattern id="p-sl" width="8" height="4" patternUnits="userSpaceOnUse"><line x1="0" y1="2" x2="8" y2="2" stroke="#dfd9cc" stroke-opacity=".13" stroke-width=".75"/></pattern>
+<linearGradient id="g-sf" x1="0" y1="-260" x2="0" y2="294" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff" stop-opacity=".22"/><stop offset="58%" stop-color="#fff" stop-opacity=".64"/><stop offset="100%" stop-color="#fff"/></linearGradient>
+<mask id="m-sf"><rect x="-1600" y="-420" width="4400" height="720" fill="url(#g-sf)"/></mask>
+
+<linearGradient id="g-sea" x1="0" y1="294" x2="0" y2="488" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#161414"/><stop offset="22%" stop-color="#100e0f"/><stop offset="62%" stop-color="#0c0a0b"/><stop offset="100%" stop-color="#080607"/></linearGradient>
+<radialGradient id="g-sm" cx="754" cy="316" r="240" fx="750" fy="296" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ece7dc" stop-opacity=".24"/><stop offset="26%" stop-color="#dfd9cd" stop-opacity=".13"/><stop offset="58%" stop-color="#c2bdb2" stop-opacity=".045"/><stop offset="100%" stop-color="#0a0809" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-sh" x1="304" y1="0" x2="650" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#050405" stop-opacity=".56"/><stop offset="60%" stop-color="#070607" stop-opacity=".30"/><stop offset="100%" stop-color="#070607" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-hor" x1="304" y1="0" x2="896" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d8d4cc" stop-opacity=".10"/><stop offset="40%" stop-color="#d8d4cc" stop-opacity=".20"/><stop offset="76%" stop-color="#f5f1e7" stop-opacity=".82"/><stop offset="100%" stop-color="#d8d4cc" stop-opacity=".22"/></linearGradient>
+
+<!-- High-density engraved ocean micro-wave patterns + smooth moonlight shimmer mask -->
+<pattern id="p-wf" width="36" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 1.6Q9 .9 18 1.6T36 1.6" fill="none" stroke="#e2ddd2" stroke-opacity=".20" stroke-width=".75"/></pattern>
+<pattern id="p-wm" width="52" height="4.8" patternUnits="userSpaceOnUse"><path d="M0 2.4Q13 1.1 26 2.4T52 2.4" fill="none" stroke="#e2ddd2" stroke-opacity=".24" stroke-width=".9"/></pattern>
+<pattern id="p-wn" width="74" height="6.8" patternUnits="userSpaceOnUse"><path d="M0 3.4Q18.5 1.4 37 3.4T74 3.4" fill="none" stroke="#e2ddd2" stroke-opacity=".25" stroke-width="1.05"/></pattern>
+<pattern id="p-wg1" width="44" height="4.4" patternUnits="userSpaceOnUse"><path d="M0 2.2Q11 .8 22 2.2T44 2.2" fill="none" stroke="#f0ebe0" stroke-opacity=".58" stroke-width="1.35"/></pattern>
+<pattern id="p-wg2" width="38" height="4.4" patternUnits="userSpaceOnUse"><path d="M0 2.2Q9.5 .6 19 2.2T38 2.2" fill="none" stroke="#faf6ec" stroke-opacity=".92" stroke-width="1.85"/></pattern>
+<radialGradient id="g-wmask1" cx="752" cy="340" r="190" fx="750" fy="296" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#fff" stop-opacity=".75"/><stop offset="80%" stop-color="#fff" stop-opacity=".20"/><stop offset="100%" stop-color="#000"/></radialGradient>
+<radialGradient id="g-wmask2" cx="752" cy="330" r="118" fx="750" fy="296" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#fff"/><stop offset="42%" stop-color="#fff" stop-opacity=".72"/><stop offset="78%" stop-color="#fff" stop-opacity=".12"/><stop offset="100%" stop-color="#000"/></radialGradient>
+<mask id="m-wg1"><polygon points="652,294 840,294 920,486 544,486" fill="url(#g-wmask1)"/></mask>
+<mask id="m-wg2"><polygon points="704,294 794,294 854,486 646,486" fill="url(#g-wmask2)"/></mask>
+
+<!-- Directional rims & dual-source pools -->
+<linearGradient id="g-cop" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d8d4cc" stop-opacity=".08"/><stop offset="36%" stop-color="#dfd9cc" stop-opacity=".22"/><stop offset="66%" stop-color="#f6f2e8" stop-opacity=".56"/><stop offset="100%" stop-color="#d8d4cc" stop-opacity=".08"/></linearGradient>
+<radialGradient id="g-ar" cx="748" cy="176" r="480" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f6f2e8" stop-opacity=".62"/><stop offset="36%" stop-color="#e8e2d6" stop-opacity=".30"/><stop offset="100%" stop-color="#c9c4ba" stop-opacity=".04"/></radialGradient>
+<linearGradient id="g-rm" x1="320" y1="0" x2="880" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d8d4cc" stop-opacity=".12"/><stop offset="42%" stop-color="#e2ddd2" stop-opacity=".28"/><stop offset="76%" stop-color="#f6f2e8" stop-opacity=".70"/><stop offset="100%" stop-color="#c9c4ba" stop-opacity=".20"/></linearGradient>
+<linearGradient id="g-rr" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#0a0807" stop-opacity="0"/><stop offset="50%" stop-color="#0a0807" stop-opacity="0"/><stop offset="100%" stop-color="#f0ebe0" stop-opacity=".46"/></linearGradient>
+<linearGradient id="g-te" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#d8d4cc" stop-opacity=".06"/><stop offset="42%" stop-color="#f0ebe0" stop-opacity=".42"/><stop offset="66%" stop-color="#c9c4ba" stop-opacity=".12"/><stop offset="73%" stop-color="#eda952" stop-opacity=".48"/><stop offset="86%" stop-color="#c9c4ba" stop-opacity=".12"/><stop offset="100%" stop-color="#c9c4ba" stop-opacity=".06"/></linearGradient>
+<radialGradient id="g-st" cx="748" cy="176" r="540" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ece7dc" stop-opacity=".24"/><stop offset="38%" stop-color="#d8d4cc" stop-opacity=".12"/><stop offset="100%" stop-color="#b5b0a6" stop-opacity=".02"/></radialGradient>
+<radialGradient id="g-cp" cx="876" cy="594" r="190" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#eba952" stop-opacity=".28"/><stop offset="28%" stop-color="#d68c34" stop-opacity=".14"/><stop offset="60%" stop-color="#b86c22" stop-opacity=".045"/><stop offset="100%" stop-color="#120f0d" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-cw" cx="876" cy="586" r="126" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#e59e48" stop-opacity=".16"/><stop offset="45%" stop-color="#b86c22" stop-opacity=".05"/><stop offset="100%" stop-color="#120f0d" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-fl" cx="876" cy="594" r="34" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f4bd68" stop-opacity=".34"/><stop offset="38%" stop-color="#d9862a" stop-opacity=".14"/><stop offset="100%" stop-color="#b86c22" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-wm" cx="748" cy="176" r="880" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0ebe0" stop-opacity=".16"/><stop offset="28%" stop-color="#dcd7cc" stop-opacity=".07"/><stop offset="58%" stop-color="#c6c1b8" stop-opacity=".015"/><stop offset="86%" stop-color="#070606" stop-opacity=".22"/><stop offset="100%" stop-color="#050404" stop-opacity=".40"/></radialGradient>
+
+<!-- High-resolution crisp vector masonry, chisel tooling, wool weave & engraving patterns -->
+<pattern id="p-lime" width="216" height="88" patternUnits="userSpaceOnUse">
+<rect width="216" height="88" fill="#171412"/>
+<rect width="72" height="56" fill="#1e1a17"/><rect x="72" width="72" height="56" fill="#14110f"/><rect x="144" width="72" height="56" fill="#221e1b"/>
+<rect y="56" width="36" height="32" fill="#191613"/><rect x="36" y="56" width="72" height="32" fill="#25201c"/><rect x="108" y="56" width="72" height="32" fill="#13100e"/><rect x="180" y="56" width="36" height="32" fill="#1b1714"/>
+<!-- Crisp mineral striations & carved ashlar tooling -->
+<path d="M5 14h18M34 33h11M80 22h16M116 42h9M152 17h19M188 38h14M44 68h17M84 78h12M124 67h15M190 73h14" stroke="#e2ddd2" stroke-opacity=".075" stroke-width=".6"/>
+<path d="M10 26h13M52 16h9M94 37h14M164 30h12M200 13h8M62 74h14M144 79h11" stroke="#060403" stroke-opacity=".42" stroke-width=".7"/>
+<!-- Crisp upper-right chamfer catchlight per stone block -->
+<path d="M1.5 .6H70.5V54.6M73.5 .6H142.5V54.6M145.5 .6H214.5V54.6M37.5 56.6H106.5V86.6M109.5 56.6H178.5V86.6M181.5 56.6H215.4" fill="none" stroke="#ebe6db" stroke-opacity=".11" stroke-width=".6"/>
+<!-- Deep crisp mortar beds & recessed dark lip -->
+<path d="M0 55.4H216M0 87.4H216" stroke="#050303" stroke-width="1.35"/>
+<path d="M71.4 0V56M143.4 0V56M35.4 56V88M107.4 56V88M179.4 56V88" stroke="#050303" stroke-width="1.2"/>
+<path d="M26 27h7v.65h-7zM96 11h8v.65h-8zM172 44h8v.65h-8zM72 76h9v.65h-9z" fill="#050303" fill-opacity=".5"/>
+<circle cx="19" cy="40" r=".7" fill="#050303" fill-opacity=".52"/><circle cx="104" cy="36" r=".75" fill="#050303" fill-opacity=".52"/><circle cx="196" cy="22" r=".65" fill="#050303" fill-opacity=".52"/><circle cx="56" cy="64" r=".65" fill="#050303" fill-opacity=".48"/>
+</pattern>
+<pattern id="p-ch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="4" stroke="#050303" stroke-opacity=".46" stroke-width=".8"/></pattern>
+<pattern id="p-cop" width="90" height="11" patternUnits="userSpaceOnUse"><rect width="90" height="11" fill="#26211d"/><rect width="45" height="11" fill="#2e2823" fill-opacity=".52"/><line x1="0" y1="5.5" x2="90" y2="5.5" stroke="#dfd9cc" stroke-opacity=".06" stroke-width=".5"/><line x1="89.4" y1="0" x2="89.4" y2="11" stroke="#050303" stroke-width="1.3"/><line x1="88.1" y1="0" x2="88.1" y2="11" stroke="#ece7dc" stroke-opacity=".16" stroke-width=".6"/></pattern>
+<pattern id="p-loz" width="72" height="18" patternUnits="userSpaceOnUse"><rect width="72" height="18" fill="#181512"/><line x1="0" y1=".5" x2="72" y2=".5" stroke="#e5dfd3" stroke-opacity=".14" stroke-width=".65"/><line x1="0" y1="17.5" x2="72" y2="17.5" stroke="#050303" stroke-width="1.2"/><path d="M9 9H24M48 9H63" stroke="#060403" stroke-width="1.1"/><path d="M9 9.8H24M48 9.8H63" stroke="#dfd9cc" stroke-opacity=".09" stroke-width=".5"/><polygon points="36,3 45,9 36,15 27,9" fill="#241f1b" stroke="#050303" stroke-width=".85"/><polyline points="36,3.5 44.5,9" fill="none" stroke="#f0ebe0" stroke-opacity=".30" stroke-width=".7"/><polygon points="36,5.8 40.5,9 36,12.2 31.5,9" fill="#0d0a09"/><circle cx="36" cy="9" r=".9" fill="#dfd9cc" fill-opacity=".22"/></pattern>
+<pattern id="p-pat" width="90" height="64" patternUnits="userSpaceOnUse"><path d="M85 0H90V38L88 54 85 34Z" fill="#060403" fill-opacity=".24"/><path d="M22 0H25V20L23.5 28 22 18ZM56 0H58.5V14L57 22 56 12Z" fill="#060403" fill-opacity=".11"/></pattern>
+<pattern id="p-we" width="10" height="4" patternUnits="userSpaceOnUse"><line x1="0" y1="2" x2="10" y2="2" stroke="#e2ddd2" stroke-opacity=".045" stroke-width=".65"/></pattern>
+<pattern id="p-me" width="8" height="3.2" patternUnits="userSpaceOnUse"><line x1="0" y1="1.6" x2="8" y2="1.6" stroke="#fcf8ee" stroke-opacity=".34" stroke-width="1.15"/></pattern>
+<!-- Crisp vector wool-knot weave pattern for Persian rug (zero filter blur!) -->
+<pattern id="p-wool" width="4" height="3" patternUnits="userSpaceOnUse"><line x1="0" y1="1" x2="4" y2="1" stroke="#080504" stroke-opacity=".36" stroke-width=".65"/><line x1="1" y1="0" x2="1" y2="3" stroke="#e5d9c3" stroke-opacity=".06" stroke-width=".5"/><line x1="3" y1="0" x2="3" y2="3" stroke="#080504" stroke-opacity=".22" stroke-width=".5"/></pattern>
+
+<!-- AO & directional cast shadows (zero blur) -->
+<linearGradient id="g-ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#050303" stop-opacity=".92"/><stop offset="30%" stop-color="#050303" stop-opacity=".56"/><stop offset="68%" stop-color="#050303" stop-opacity=".18"/><stop offset="100%" stop-color="#050303" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-ua" x1="0" y1="1" x2="0" y2="0" href="#g-ds"/>
+<linearGradient id="g-sl" x1="1" y1="0" x2="0" y2="0" href="#g-ds"/>
+<linearGradient id="g-cl" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#050303" stop-opacity=".86"/><stop offset="42%" stop-color="#060403" stop-opacity=".54"/><stop offset="78%" stop-color="#060403" stop-opacity=".18"/><stop offset="100%" stop-color="#060403" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-cr" x1="0" y1="0" x2="1" y2="0" href="#g-cl"/>
+
+<!-- Arch vault, jambs & moonlight floor/rug streams -->
+<linearGradient id="g-vs" x1="304" y1="148" x2="896" y2="444" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0a0807"/><stop offset="46%" stop-color="#110e0c"/><stop offset="67%" stop-color="#221d19"/><stop offset="84%" stop-color="#0c0908"/><stop offset="100%" stop-color="#070505"/></linearGradient>
+<linearGradient id="g-jl" x1="304" y1="434" x2="325" y2="588" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#3a342e"/><stop offset="56%" stop-color="#2d2723"/><stop offset="100%" stop-color="#171311"/></linearGradient>
+<linearGradient id="g-jr" x1="875" y1="434" x2="896" y2="588" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#161311"/><stop offset="100%" stop-color="#090706"/></linearGradient>
+<linearGradient id="g-bm" x1="850" y1="487" x2="430" y2="588" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#312d28" stop-opacity=".90"/><stop offset="55%" stop-color="#27231f" stop-opacity=".76"/><stop offset="100%" stop-color="#181411" stop-opacity=".18"/></linearGradient>
+<linearGradient id="g-tm" x1="720" y1="588" x2="310" y2="698" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2f2a25" stop-opacity=".82"/><stop offset="55%" stop-color="#26211d" stop-opacity=".64"/><stop offset="100%" stop-color="#181310" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-rmb" x1="710" y1="604" x2="345" y2="681" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0ebe0" stop-opacity=".085"/><stop offset="50%" stop-color="#dfd9cc" stop-opacity=".045"/><stop offset="100%" stop-color="#d2ccc0" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-rcw" cx="876" cy="594" r="168" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#eba952" stop-opacity=".22"/><stop offset="48%" stop-color="#cf822e" stop-opacity=".11"/><stop offset="100%" stop-color="#b86c22" stop-opacity="0"/></radialGradient>
+
+<!-- 11-blade Art Deco fan (crisp higher-contrast radial carved limestone) & pilasters -->
+<linearGradient id="g-fh" x1="496" y1="106" x2="704" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#181512"/><stop offset="42%" stop-color="#231f1b"/><stop offset="76%" stop-color="#35302a"/><stop offset="100%" stop-color="#474139"/></linearGradient>
+<linearGradient id="g-fm" x1="504" y1="106" x2="696" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#100d0b"/><stop offset="56%" stop-color="#1c1815"/><stop offset="100%" stop-color="#342e28"/></linearGradient>
+<radialGradient id="g-fc" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#040303"/><stop offset="60%" stop-color="#080605"/><stop offset="90%" stop-color="#120f0d"/><stop offset="100%" stop-color="#060403"/></radialGradient>
+<radialGradient id="g-bd" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="32%" stop-color="#0c0a09"/><stop offset="68%" stop-color="#171412"/><stop offset="100%" stop-color="#25211c"/></radialGradient>
+<radialGradient id="g-bdr" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="32%" stop-color="#100d0b"/><stop offset="68%" stop-color="#1d1916"/><stop offset="100%" stop-color="#2d2823"/></radialGradient>
+<radialGradient id="g-bll" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="32%" stop-color="#1a1613"/><stop offset="68%" stop-color="#2d2722"/><stop offset="100%" stop-color="#403a33"/></radialGradient>
+<radialGradient id="g-blm" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="32%" stop-color="#211d19"/><stop offset="66%" stop-color="#3a342d"/><stop offset="100%" stop-color="#564f45"/></radialGradient>
+<radialGradient id="g-blr" cx="600" cy="106" r="88" gradientUnits="userSpaceOnUse"><stop offset="32%" stop-color="#25201c"/><stop offset="64%" stop-color="#423c34"/><stop offset="100%" stop-color="#625a4f"/></radialGradient>
+<linearGradient id="g-hb" x1="562" y1="106" x2="638" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#151210"/><stop offset="52%" stop-color="#27221e"/><stop offset="100%" stop-color="#453e36"/></linearGradient>
+<linearGradient id="g-flm" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#070504"/><stop offset="28%" stop-color="#161310"/><stop offset="74%" stop-color="#2c2722"/><stop offset="100%" stop-color="#463f37"/></linearGradient>
+<linearGradient id="g-pl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3f3831"/><stop offset="55%" stop-color="#322c26"/><stop offset="100%" stop-color="#1a1613"/></linearGradient>
+<linearGradient id="g-s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090706"/><stop offset="56%" stop-color="#231f1b"/><stop offset="100%" stop-color="#37312b"/></linearGradient>
+<linearGradient id="g-s2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b0908"/><stop offset="54%" stop-color="#292420"/><stop offset="100%" stop-color="#433c34"/></linearGradient>
+<linearGradient id="g-s3" x1="0" y1="1" x2="1" y2="0" href="#g-s1"/>
+<linearGradient id="g-s4" x1="1" y1="1" x2="0" y2="0" href="#g-s2"/>
+
+<!-- Crisp 3D curio, cat & planter gradients -->
+<linearGradient id="g-p1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0c0908"/><stop offset="40%" stop-color="#1a1613"/><stop offset="86%" stop-color="#3b342d"/><stop offset="100%" stop-color="#2a241f"/></linearGradient>
+<linearGradient id="g-p2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#25201c"/><stop offset="45%" stop-color="#161210"/><stop offset="100%" stop-color="#090706"/></linearGradient>
+<linearGradient id="g-cat" x1="0" y1=".2" x2="1" y2="0"><stop offset="0%" stop-color="#090706"/><stop offset="58%" stop-color="#120f0d"/><stop offset="90%" stop-color="#26221d"/><stop offset="100%" stop-color="#322d27"/></linearGradient>
+<linearGradient id="g-urn" x1="0" y1=".1" x2="1" y2="0"><stop offset="0%" stop-color="#0b0908"/><stop offset="32%" stop-color="#171310"/><stop offset="70%" stop-color="#2b2621"/><stop offset="92%" stop-color="#4e473e"/><stop offset="100%" stop-color="#2b2621"/></linearGradient>
+<linearGradient id="g-bk" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#1c1612"/><stop offset="55%" stop-color="#2a221c"/><stop offset="100%" stop-color="#3c332a"/></linearGradient>
+<linearGradient id="g-bu" x1="0" y1=".15" x2="1" y2=".25"><stop offset="0%" stop-color="#35302b"/><stop offset="16%" stop-color="#191513"/><stop offset="46%" stop-color="#110e0c"/><stop offset="72%" stop-color="#3a2718"/><stop offset="92%" stop-color="#a46a2f"/><stop offset="100%" stop-color="#d8a860"/></linearGradient>
+<linearGradient id="g-pf" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#151210"/><stop offset="60%" stop-color="#221b16"/><stop offset="100%" stop-color="#644222"/></linearGradient>
+<linearGradient id="g-br" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1b140d"/><stop offset="30%" stop-color="#4b351d"/><stop offset="50%" stop-color="#7c5a2f"/><stop offset="72%" stop-color="#432f19"/><stop offset="100%" stop-color="#18120c"/></linearGradient>
+<linearGradient id="g-wx" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8c683d"/><stop offset="26%" stop-color="#52402d"/><stop offset="100%" stop-color="#231d17"/></linearGradient>
+<linearGradient id="g-tp" x1="0" y1=".2" x2="1" y2=".3"><stop offset="0%" stop-color="#b47536"/><stop offset="12%" stop-color="#643e1c"/><stop offset="30%" stop-color="#291d15"/><stop offset="65%" stop-color="#120f0d"/><stop offset="100%" stop-color="#1c1714"/></linearGradient>
+<linearGradient id="g-tc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#96632e"/><stop offset="22%" stop-color="#422c1c"/><stop offset="62%" stop-color="#171310"/><stop offset="100%" stop-color="#0d0a09"/></linearGradient>
+<linearGradient id="g-wc" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0%" stop-color="#6b4b2d"/><stop offset="30%" stop-color="#312821"/><stop offset="100%" stop-color="#120f0d"/></linearGradient>
+
+<clipPath id="c-arch"><path d="M304 588V444A296 296 0 0 1 896 444V588Z"/></clipPath>
+<clipPath id="c-moon"><circle cx="748" cy="176" r="36"/></clipPath>
+<g id="hi-s8"><circle r="4.8" fill="#ece7dc" fill-opacity=".06"/><circle r="2.4" fill="#f3efe5" fill-opacity=".18"/><path d="M0,-12.5L.5,-1 12.5,0 .5,1 0,12.5 -.5,1 -12.5,0 -.5,-1Z" fill="#f7f3ea" fill-opacity=".95"/><path d="M-4.8,-4.8L-.3,-.6 4.8,-4.8 .6,-.3 4.8,4.8 .3,.6 -4.8,4.8 -.6,.3Z" fill="#e5dfd3" fill-opacity=".55"/><circle r="1.25" fill="#fffdf8"/></g>
+<g id="hi-s4"><circle r="3.2" fill="#ece7dc" fill-opacity=".06"/><circle r="1.7" fill="#f3efe5" fill-opacity=".17"/><path d="M0,-7.5L.42,-.62 7.5,0 .42,.62 0,7.5 -.42,.62 -7.5,0 -.42,-.62Z" fill="#f6f1e6" fill-opacity=".92"/><circle r=".9" fill="#fffdf8"/></g>
+<path id="u5" vector-effect="non-scaling-stroke" d="M0,-1L.235,-.324 .951,-.309 .38,.124 .588,.809 0,.4 -.588,.809 -.38,.124 -.951,-.309 -.235,-.324Z"/>
+<path id="u4" vector-effect="non-scaling-stroke" d="M0,-1L.22,-.22 1,0 .22,.22 0,1 -.22,.22 -1,0 -.22,-.22Z"/>
+<path id="u6" vector-effect="non-scaling-stroke" d="M0,-1L.2,-.346 .866,-.5 .4,0 .866,.5 .2,.346 0,1 -.2,.346 -.866,.5 -.4,0 -.866,-.5 -.2,-.346Z"/>
+
+<!-- 46 Small Random 3D Star Cutouts projected toward VP(600, 294) -->
+<g id="stars-front">
+<use href="#u5" transform="translate(364,202) rotate(-23) scale(14.5)"/><use href="#u4" transform="translate(314,258) rotate(19) scale(9.5)"/><use href="#u6" transform="translate(434,164) rotate(-38) scale(7.5)"/><use href="#u5" transform="translate(388,162) rotate(31) scale(7)"/>
+<use href="#u4" transform="translate(308,168) rotate(-14) scale(8)"/><use href="#u5" transform="translate(294,224) rotate(42) scale(8.5)"/><use href="#u4" transform="translate(344,174) rotate(-44) scale(6)"/><use href="#u6" transform="translate(290,318) rotate(13) scale(7)"/>
+<use href="#u5" transform="translate(178,228) rotate(29) scale(14)"/><use href="#u4" transform="translate(78,186) rotate(37) scale(11)"/><use href="#u6" transform="translate(132,170) rotate(-26) scale(8)"/><use href="#u4" transform="translate(208,182) rotate(14) scale(6.8)"/>
+<use href="#u5" transform="translate(96,268) rotate(-39) scale(10.5)"/><use href="#u4" transform="translate(148,296) rotate(41) scale(6.5)"/><use href="#u6" transform="translate(128,366) rotate(-17) scale(13)"/><use href="#u5" transform="translate(198,334) rotate(-28) scale(10)"/>
+<use href="#u4" transform="translate(54,344) rotate(22) scale(8.5)"/><use href="#u5" transform="translate(88,452) rotate(16) scale(12)"/><use href="#u4" transform="translate(194,438) rotate(-33) scale(9.5)"/><use href="#u6" transform="translate(146,492) rotate(12) scale(7.5)"/>
+<use href="#u5" transform="translate(-44,230) rotate(-19) scale(13)"/><use href="#u4" transform="translate(-116,348) rotate(28) scale(11)"/><use href="#u6" transform="translate(-32,424) rotate(-36) scale(9.5)"/>
+<use href="#u5" transform="translate(838,208) rotate(26) scale(14)"/><use href="#u4" transform="translate(894,268) rotate(-29) scale(9.5)"/><use href="#u6" transform="translate(770,162) rotate(33) scale(7.5)"/><use href="#u4" transform="translate(814,166) rotate(-18) scale(6.8)"/>
+<use href="#u5" transform="translate(886,174) rotate(39) scale(8.8)"/><use href="#u4" transform="translate(906,226) rotate(-11) scale(7.2)"/><use href="#u6" transform="translate(858,176) rotate(-42) scale(6.2)"/><use href="#u5" transform="translate(908,324) rotate(17) scale(7.4)"/>
+<use href="#u4" transform="translate(1028,236) rotate(21) scale(14.5)"/><use href="#u5" transform="translate(1134,192) rotate(-22) scale(11.5)"/><use href="#u6" transform="translate(1072,172) rotate(29) scale(8.2)"/><use href="#u4" transform="translate(994,186) rotate(-31) scale(7)"/>
+<use href="#u5" transform="translate(1110,278) rotate(38) scale(10)"/><use href="#u4" transform="translate(1056,304) rotate(-37) scale(6.5)"/><use href="#u5" transform="translate(1076,364) rotate(-34) scale(13.5)"/><use href="#u6" transform="translate(1004,334) rotate(24) scale(9.8)"/>
+<use href="#u4" transform="translate(1152,350) rotate(-16) scale(8.5)"/><use href="#u4" transform="translate(1122,454) rotate(-14) scale(11.5)"/><use href="#u5" transform="translate(1008,440) rotate(-38) scale(9.5)"/><use href="#u6" transform="translate(1062,490) rotate(23) scale(7.2)"/>
+<use href="#u5" transform="translate(1248,234) rotate(24) scale(13)"/><use href="#u4" transform="translate(1324,346) rotate(-27) scale(11)"/><use href="#u6" transform="translate(1236,430) rotate(19) scale(9.5)"/>
+</g>
+<g id="stars-back">
+<use href="#u5" transform="translate(369.5,204.2) rotate(-23) scale(14.5)"/><use href="#u4" transform="translate(319.8,258.7) rotate(19) scale(9.5)"/><use href="#u6" transform="translate(437.8,167) rotate(-38) scale(7.5)"/><use href="#u5" transform="translate(392.8,165) rotate(31) scale(7)"/>
+<use href="#u4" transform="translate(314.2,170.7) rotate(-14) scale(8)"/><use href="#u5" transform="translate(300.6,225.5) rotate(42) scale(8.5)"/><use href="#u4" transform="translate(349,176.4) rotate(-44) scale(6)"/><use href="#u6" transform="translate(296,317.5) rotate(13) scale(7)"/>
+<use href="#u5" transform="translate(186.4,229.3) rotate(29) scale(14)"/><use href="#u4" transform="translate(87.2,187.9) rotate(37) scale(11)"/><use href="#u6" transform="translate(140.4,172.2) rotate(-26) scale(8)"/><use href="#u4" transform="translate(215,184) rotate(14) scale(6.8)"/>
+<use href="#u5" transform="translate(105,268.5) rotate(-39) scale(10.5)"/><use href="#u4" transform="translate(156,296) rotate(41) scale(6.5)"/><use href="#u6" transform="translate(137,364.6) rotate(-17) scale(13)"/><use href="#u5" transform="translate(205.6,333.2) rotate(-28) scale(10)"/>
+<use href="#u4" transform="translate(63.5,343.1) rotate(22) scale(8.5)"/><use href="#u5" transform="translate(97.2,449.2) rotate(16) scale(12)"/><use href="#u4" transform="translate(201.4,435.4) rotate(-33) scale(9.5)"/><use href="#u6" transform="translate(154,488.5) rotate(12) scale(7.5)"/>
+<use href="#u5" transform="translate(-33.8,231) rotate(-19) scale(13)"/><use href="#u4" transform="translate(-105.5,347.2) rotate(28) scale(11)"/><use href="#u6" transform="translate(-22,422) rotate(-36) scale(9.5)"/>
+<use href="#u5" transform="translate(832.5,210) rotate(26) scale(14)"/><use href="#u4" transform="translate(888.2,268.5) rotate(-29) scale(9.5)"/><use href="#u6" transform="translate(766.2,165) rotate(33) scale(7.5)"/><use href="#u4" transform="translate(809.2,168.9) rotate(-18) scale(6.8)"/>
+<use href="#u5" transform="translate(879.8,176.6) rotate(39) scale(8.8)"/><use href="#u4" transform="translate(899.4,227.4) rotate(-11) scale(7.2)"/><use href="#u6" transform="translate(852.6,178.4) rotate(-42) scale(6.2)"/><use href="#u5" transform="translate(902,323.4) rotate(17) scale(7.4)"/>
+<use href="#u4" transform="translate(1019.6,237.1) rotate(21) scale(14.5)"/><use href="#u5" transform="translate(1124.8,193.8) rotate(-22) scale(11.5)"/><use href="#u6" transform="translate(1063.6,174.2) rotate(29) scale(8.2)"/><use href="#u4" transform="translate(986.8,187.9) rotate(-31) scale(7)"/>
+<use href="#u5" transform="translate(1101,278.3) rotate(38) scale(10)"/><use href="#u4" transform="translate(1047.8,303.8) rotate(-37) scale(6.5)"/><use href="#u5" transform="translate(1067,362.7) rotate(-34) scale(13.5)"/><use href="#u6" transform="translate(996.4,333.2) rotate(24) scale(9.8)"/>
+<use href="#u4" transform="translate(1142.4,349) rotate(-16) scale(8.5)"/><use href="#u4" transform="translate(1112.8,451.2) rotate(-14) scale(11.5)"/><use href="#u5" transform="translate(1000.6,437.4) rotate(-38) scale(9.5)"/><use href="#u6" transform="translate(1053.8,486.5) rotate(23) scale(7.2)"/>
+<use href="#u5" transform="translate(1237.8,234.9) rotate(24) scale(13)"/><use href="#u4" transform="translate(1313.5,345.2) rotate(-27) scale(11)"/><use href="#u6" transform="translate(1226,427.9) rotate(19) scale(9.5)"/>
+</g>
+
+<mask id="m-wall"><rect x="-1600" y="116" width="4400" height="472" fill="#fff"/><path d="M304 588V444A296 296 0 0 1 896 444V588Z" fill="#000"/><use href="#stars-front" fill="#000"/></mask>
+<mask id="m-s3d"><rect x="-1600" y="100" width="4400" height="500" fill="#000"/><use href="#stars-front" fill="#fff"/><use href="#stars-back" fill="#000"/></mask>
+<mask id="m-sf2"><rect x="-1600" y="100" width="4400" height="500" fill="#000"/><use href="#stars-front" fill="#fff"/></mask>
+
+<!-- Crisp stepped recessed wing bay & detailed wrought-iron railing bay -->
+<g id="wb">
+<path d="M40 160H208V172H220V502H208V514H40V502H28V172H40Z" fill="#0c0908" fill-opacity=".36"/>
+<polygon points="40,160 208,160 200,168 48,168" fill="#050303" fill-opacity=".86"/>
+<polygon points="220,172 220,502 212,494 212,180" fill="#060403" fill-opacity=".76"/>
+<rect x="40" y="168" width="168" height="12" fill="url(#g-ds)" opacity=".52"/>
+<rect x="198" y="172" width="14" height="330" fill="url(#g-sl)" opacity=".50"/>
+<polygon points="40,514 208,514 200,506 48,506" fill="#2c2621" fill-opacity=".62"/>
+<polygon points="28,172 28,502 36,494 36,180" fill="#26211c" fill-opacity=".52"/>
+<polyline points="36,494 48,506 200,506" fill="none" stroke="#e5dfd3" stroke-opacity=".16" stroke-width=".65"/>
+<path d="M48 168H200V180H212V494H200V506H48V494H36V180H48Z" fill="none" stroke="#050303" stroke-opacity=".78" stroke-width=".85"/>
+<path d="M40 160H208V172H220V502H208V514H40V502H28V172H40Z" fill="none" stroke="#050303" stroke-width="1.35"/>
+</g>
+<g id="rail-bay">
+<path d="M4 64V24C4 13 15 7 27.5 7 40 7 51 13 51 24V64" fill="none" stroke="#0c0908" stroke-width="4.4"/>
+<path d="M21 7.6C36.5 6.8 51 13 51 24V64" fill="none" stroke="#e8e2d6" stroke-opacity=".28" stroke-width=".75"/>
+<circle cx="27.5" cy="24" r="7.5" fill="none" stroke="#0c0908" stroke-width="2.9"/>
+<circle cx="27.5" cy="24" r="7.5" fill="none" stroke="url(#g-rr)" stroke-width=".8"/>
+<circle cx="27.5" cy="24" r="2.2" fill="#171310" stroke="#060403" stroke-width=".6"/>
+<rect x="-3.5" y="7" width="7" height="57" fill="#0d0a09"/>
+<rect x="-4.5" y="13" width="9" height="2.4" fill="#1a1613"/><rect x="-4.5" y="55" width="9" height="2.4" fill="#1a1613"/>
+<line x1="3.1" y1="7" x2="3.1" y2="64" stroke="#e8e2d6" stroke-opacity=".26" stroke-width=".65"/>
+</g>
+</defs>
+
+<!-- LAYER 1: CONTINUOUS NIGHT SKY, HIGH-DENSITY STARFIELD & TUCKED MOON -->
+<rect x="-1600" y="-420" width="4400" height="714" fill="url(#g-sky)"/>
+<rect x="-1600" y="-420" width="4400" height="714" fill="url(#g-hal)"/>
+<rect x="-1600" y="-420" width="4400" height="714" fill="url(#p-sl)" mask="url(#m-sf)"/>
+<rect x="-1600" y="294" width="4400" height="294" fill="url(#g-sea)"/>
+<rect x="-1600" y="294" width="4400" height="50" fill="url(#p-wf)"/>
+<rect x="-1600" y="344" width="4400" height="72" fill="url(#p-wm)"/>
+<rect x="-1600" y="416" width="4400" height="172" fill="url(#p-wn)"/>
+
+<g fill="none" stroke-linecap="round">
+<path stroke="#e8e2d6" stroke-opacity=".36" stroke-width=".95" d="M-245 34h.01M-192 72h.01M-128 24h.01M-74 12h.01M-12 66h.01M32 38h.01M82 88h.01M136 14h.01M188 52h.01M246 86h.01M292 18h.01M356 82h.01M402 44h.01M458 14h.01M518 76h.01M562 24h.01M638 42h.01M694 82h.01M736 38h.01M784 18h.01M842 82h.01M904 30h.01M948 84h.01M998 54h.01M1062 34h.01M1118 18h.01M1178 72h.01M1232 54h.01M1292 26h.01M1354 84h.01M364 252h.01M438 182h.01M488 264h.01M542 198h.01M606 182h.01M652 244h.01M688 268h.01M398 278h.01M522 276h.01M614 274h.01"/>
+<path stroke="#ece6da" stroke-opacity=".50" stroke-width="1.25" d="M-220 48h.01M-150 18h.01M-110 84h.01M-40 44h.01M14 76h.01M62 14h.01M94 48h.01M148 84h.01M168 36h.01M222 72h.01M256 22h.01M304 84h.01M332 42h.01M384 72h.01M418 18h.01M472 64h.01M496 22h.01M534 34h.01M678 28h.01M718 68h.01M748 18h.01M798 66h.01M834 44h.01M888 16h.01M916 74h.01M964 40h.01M1044 78h.01M1078 20h.01M1132 68h.01M1196 46h.01M1240 14h.01M1308 76h.01M1392 34h.01M382 232h.01M416 196h.01M468 244h.01M524 176h.01M578 204h.01M628 242h.01M462 274h.01M556 264h.01M672 258h.01M358 -18h.01M412 -64h.01M486 -124h.01M548 -84h.01M634 -32h.01M692 -118h.01M748 -76h.01M834 -42h.01M576 -184h.01M436 -196h.01M722 -168h.01M628 -220h.01"/>
+<path class="tw-1" stroke="#f5f0e5" stroke-width="2.15" d="M-180 28h.01M48 26h.01M118 68h.01M285 54h.01M445 48h.01M764 44h.01M932 62h.01M1095 54h.01M1265 38h.01M432 212h.01M554 222h.01M638 198h.01M340 -42h.01M610 -76h.01M470 -156h.01M368 204h.01M184 230h.01M834 209h.01"/>
+<path class="tw-2" stroke="#f0ede8" stroke-width="2.2" d="M-80 64h.01M172 62h.01M362 30h.01M852 24h.01M1012 26h.01M1360 60h.01M496 190h.01M592 246h.01M394 256h.01M520 -26h.01M715 -48h.01M660 -168h.01M390 -196h.01M1022 238h.01M86 188h.01"/>
+<path class="tw-3" stroke="#ece4d6" stroke-width="1.95" d="M236 38h.01M408 84h.01M702 38h.01M892 46h.01M1046 52h.01M1212 70h.01M566 -136h.01M774 -188h.01M324 -114h.01"/>
+<path class="tw-4" stroke="#dde5ee" stroke-opacity=".88" stroke-width="1.65" d="M126 22h.01M318 24h.01M516 52h.01M816 76h.01M1018 78h.01M520 238h.01M448 176h.01M654 224h.01"/>
+</g>
+<g>
+<use href="#hi-s8" class="tw-s" transform="translate(195,24) scale(.95)"/><use href="#hi-s4" class="tw-s2" transform="translate(346,62) scale(.85)"/>
+<use href="#hi-s8" class="tw-s2" transform="translate(758,20) scale(.9)"/><use href="#hi-s4" class="tw-s" transform="translate(972,46) scale(.85)"/>
+<use href="#hi-s8" class="tw-s" transform="translate(1165,28) scale(.95)"/><use href="#hi-s4" class="tw-s2" transform="translate(492,192) scale(.82)"/>
+<use href="#hi-s4" class="tw-s" transform="translate(598,214) scale(.75)"/><use href="#hi-s8" class="tw-s2" transform="translate(810,-112) scale(.95)"/>
+<use href="#hi-s4" class="tw-s" transform="translate(430,-98) scale(.9)"/><use href="#hi-s4" class="tw-s2" transform="translate(658,-170) scale(.85)"/>
+</g>
+
+<!-- Tucked upper-right moon (cx=748, cy=176, crisp maria + fine engraving lines) -->
+<g clip-path="url(#c-moon)">
+<circle cx="748" cy="176" r="36" fill="url(#g-md)"/>
+<path d="M726 164C734 156 748 159 752 169 755 178 742 186 732 180 724 176 722 169 726 164Z" fill="#a8a296" fill-opacity=".26"/>
+<path d="M754 176C762 172 773 177 774 188 774 198 762 204 753 197 747 192 748 180 754 176Z" fill="#9c968a" fill-opacity=".28"/>
+<circle cx="737" cy="193" r="7.5" fill="#a49e92" fill-opacity=".20"/>
+<circle cx="755" cy="161" r="4.5" fill="#aba599" fill-opacity=".18"/>
+<rect x="712" y="140" width="72" height="72" fill="url(#p-me)"/>
+</g>
+<circle cx="748" cy="176" r="35.8" fill="none" stroke="#faf6ec" stroke-opacity=".56" stroke-width=".75"/>
+
+<!-- LAYER 2: HIGH-DENSITY OCEAN, RAILING, TERRACE & 1-PT ARCH REVEAL -->
+<g clip-path="url(#c-arch)">
+<rect x="304" y="294" width="592" height="194" fill="url(#g-sea)"/>
+<rect x="304" y="294" width="592" height="50" fill="url(#p-wf)"/>
+<rect x="304" y="344" width="592" height="72" fill="url(#p-wm)"/>
+<rect x="304" y="416" width="592" height="72" fill="url(#p-wn)"/>
+<rect x="304" y="294" width="592" height="194" fill="url(#g-sm)"/>
+<!-- Smooth-masked dense engraved silver moonlight shimmer path (crisp micro-waves, zero hard polygon edges) -->
+<rect x="520" y="294" width="380" height="194" fill="url(#p-wg1)" mask="url(#m-wg1)"/>
+<rect x="620" y="294" width="260" height="194" fill="url(#p-wg2)" mask="url(#m-wg2)"/>
+<rect x="304" y="294" width="350" height="194" fill="url(#g-sh)"/>
+<rect x="304" y="294" width="592" height="4.5" fill="url(#g-hor)" opacity=".24"/>
+<line x1="304" y1="294" x2="896" y2="294" stroke="url(#g-hor)" stroke-width=".95"/>
+
+<!-- Sharp staggered moonlit wave troughs & specular crests -->
+<g fill="none" stroke-linecap="round">
+<path stroke="#050405" stroke-opacity=".62" stroke-width="2.1" d="M668 332Q714 328.5 760 332T842 332M644 352Q698 347.5 752 352T858 352M624 376Q686 370.5 748 376T872 376"/>
+<path stroke="#040304" stroke-opacity=".68" stroke-width="3.2" d="M600 401Q670 394.5 740 401T884 401M580 429Q658 421.5 736 429T892 429M564 459Q648 450.5 732 459T894 459"/>
+<path stroke="#faf6ec" stroke-opacity=".88" stroke-width=".95" d="M718 297.5Q748 296.8 778 297.5M706 302.5Q736 301.4 766 302.5T798 302.5M726 313.5Q748 312.6 772 313.5"/>
+<path stroke="#f2ede2" stroke-opacity=".76" stroke-width="1.2" d="M694 308.5Q726 307.2 758 308.5T810 308.5M682 319.5Q720 317.6 758 319.5T824 319.5M668 330.5Q714 327.2 760 330.5T840 330.5M646 350.5Q700 346.2 754 350.5T856 350.5"/>
+<path stroke="#faf6ec" stroke-opacity=".84" stroke-width="1.5" d="M716 337.5Q748 335 782 337.5M704 359.5Q746 356.4 790 359.5M692 384.5Q742 380.6 794 384.5M680 408.5Q738 403.6 798 408.5M668 438.5Q732 433 798 438.5"/>
+<path stroke="#ece7dc" stroke-opacity=".68" stroke-width="1.75" d="M624 374.5Q686 369 748 374.5T870 374.5M604 398.5Q674 392 744 398.5T882 398.5M580 426.5Q658 419 736 426.5T890 426.5M566 455.5Q650 447.5 734 455.5T892 455.5"/>
+</g>
+
+<!-- 10-bay wrought-iron balcony railing (both end posts) -->
+<rect x="320" y="422" width="560" height="6" fill="#14110f"/>
+<line x1="320" y1="422" x2="880" y2="422" stroke="url(#g-rm)" stroke-width="1.25"/>
+<line x1="320" y1="425.2" x2="880" y2="425.2" stroke="#060403" stroke-width=".75"/>
+<rect x="320" y="428" width="560" height="3" fill="#060403"/>
+<g transform="translate(325,422)">
+<use href="#rail-bay" x="0"/><use href="#rail-bay" x="55"/><use href="#rail-bay" x="110"/><use href="#rail-bay" x="165"/><use href="#rail-bay" x="220"/>
+<use href="#rail-bay" x="275"/><use href="#rail-bay" x="330"/><use href="#rail-bay" x="385"/><use href="#rail-bay" x="440"/><use href="#rail-bay" x="495"/>
+<rect x="546.5" y="7" width="7" height="57" fill="#0d0a09"/>
+<rect x="545.5" y="13" width="9" height="2.4" fill="#1a1613"/><rect x="545.5" y="55" width="9" height="2.4" fill="#1a1613"/>
+<line x1="553.1" y1="7" x2="553.1" y2="64" stroke="#e8e2d6" stroke-opacity=".22" stroke-width=".65"/>
+</g>
+<rect x="320" y="481" width="560" height="6" fill="#171310"/>
+<line x1="320" y1="481" x2="880" y2="481" stroke="url(#g-rm)" stroke-opacity=".68" stroke-width=".9"/>
+<rect x="320" y="486" width="560" height="3" fill="#050303" fill-opacity=".82"/>
+
+<!-- Outdoor limestone flagstone corridor (native crisp vector joints & stone grain strictly underneath) -->
+<rect x="304" y="487" width="592" height="101" fill="#171412"/>
+<polygon points="586,487 862,487 748,588 424,588" fill="url(#g-bm)"/>
+<rect x="304" y="487" width="592" height="101" filter="url(#f-grain)" opacity=".72"/>
+<polygon points="656,487 802,487 674,588 508,588" fill="url(#p-sl)" fill-opacity=".46"/>
+<polygon points="860,487 896,487 896,588 746,588" fill="#080605" fill-opacity=".70"/>
+<path d="M570 497H630L634 510H566ZM690 510H750L762 526H697ZM494 526H562L558 544H484ZM638 544H716L728 566H642ZM564 566H642L646 588H554Z" fill="#ece7dc" fill-opacity=".055"/>
+<path d="M450 497H510L502 510H436ZM634 510H697L706 526H638ZM558 544H642L646 566H554Z" fill="#050303" fill-opacity=".26"/>
+<!-- Crisp native-resolution flagstone joints strictly toward VP(600, 294) -->
+<path d="M304 497H896M304 510H896M304 526H896M304 544H896M304 566H896M390 487L280.1 588M450 487L371.5 588M510 487L462.9 588M570 487L554.3 588M630 487L645.7 588M690 487L737.1 588M750 487L828.5 588M810 487L919.9 588" stroke="#050303" stroke-width="1.25"/>
+<path d="M304 497.9H896M304 510.9H896M304 526.9H896M304 544.9H896M304 566.9H896" stroke="url(#g-rm)" stroke-opacity=".40" stroke-width=".6"/>
+<path d="M598 487H606L566 524H558ZM653 487H661L620 524H612ZM708 487H716L675 524H667ZM763 487H771L730 524H722ZM818 487H826L785 524H777Z" fill="url(#g-ds)" opacity=".56"/>
+
+<!-- Left bare dark planter (crisp leaf midribs & turned rim) -->
+<polygon points="362,538 402,538 346,554 306,549" fill="url(#g-cl)" opacity=".88"/>
+<ellipse cx="382" cy="540" rx="20.5" ry="5.5" fill="#050303" fill-opacity=".88"/>
+<path d="M378 504C362 476 342 462 330 456 348 464 362 482 374 504ZM382 504C378 470 386 444 398 428 392 452 390 476 386 504ZM386 504C402 478 422 464 440 458 422 472 406 486 392 504Z" fill="#181411" stroke="#060403" stroke-width=".75"/>
+<path d="M398 428C392 452 390 476 386 504M440 458C422 472 406 486 392 504" fill="none" stroke="#ebe6db" stroke-opacity=".42" stroke-width=".85"/>
+<path d="M358 504L364 539A18 5 0 0 0 400 539L406 504Z" fill="url(#g-p1)" stroke="#060403" stroke-width=".85"/>
+<path d="M361 516A22 5 0 0 0 403 516M363 528A20 4.5 0 0 0 401 528" fill="none" stroke="#070504" stroke-opacity=".55" stroke-width=".75"/>
+<ellipse cx="382" cy="504" rx="26" ry="6.5" fill="#191512" stroke="#060403" stroke-width=".8"/>
+<path d="M382 497.5A26 6.5 0 0 1 407.5 504.5" fill="none" stroke="#f0ebe0" stroke-opacity=".48" stroke-width=".85"/>
+<ellipse cx="382" cy="504" rx="21" ry="4.5" fill="#0b0807"/>
+<path d="M405.2 505.5L399.5 538" fill="none" stroke="#f0ebe0" stroke-opacity=".52" stroke-width="1.05"/>
+
+<!-- Balcony Cat 2 (crisp silhouette, ear-inner edge & subtle eye glint) -->
+<polygon points="444,554 496,554 454,568 402,563" fill="url(#g-cl)" opacity=".9"/>
+<ellipse cx="470" cy="555" rx="27" ry="4.8" fill="#050303" fill-opacity=".9"/>
+<path d="M444 553C450 560.5 473 561.5 487 556.5" fill="none" stroke="#0e0b0a" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M442 552C438 542 444 531 458 529 468 528 476 531 482 535.5 485 533 487.5 530.5 489 528.5 490.5 523.5 494 520 498 520.5L501.2 513.8 504.2 520.8C507.2 522.2 509 525.2 508.2 529.2 507.2 535.2 502 540.8 495 544L496 554C486 556.2 462 556.2 442 552Z" fill="url(#g-cat)" stroke="#050303" stroke-width=".6"/>
+<path d="M491 521L492.2 514 496.2 520" fill="#0d0a09"/>
+<path d="M501.2 514.2L504.2 520.8C507.2 522.4 509 525.4 508.2 529.2 507.2 535.2 502 540.8 495 544" fill="none" stroke="#f2eee4" stroke-opacity=".68" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M458 529C468 528 476 531 482 535.5 485 533 487.5 530.5 489 528.5" fill="none" stroke="#e5dfd3" stroke-opacity=".44" stroke-width=".9" stroke-linecap="round"/>
+<circle cx="502.5" cy="527" r=".75" fill="#e8dfd0" fill-opacity=".62"/>
+
+<!-- Balcony Cat 1 (crisp alert posture, fine ear rims & subtle moonlit tail edge) -->
+<polygon points="676,526 708,526 656,543 624,538" fill="url(#g-cl)" opacity=".88"/>
+<ellipse cx="693" cy="527.5" rx="18" ry="4.4" fill="#050303" fill-opacity=".9"/>
+<path d="M703 524C716 526 724 521.8 729.5 525.8 734.2 529.5 726.5 534.8 716 533.8" fill="none" stroke="#0f0c0b" stroke-width="4.8" stroke-linecap="round"/>
+<path d="M705 523.5C717 524.5 724.5 521.6 729.5 525.2" fill="none" stroke="#ece7dc" stroke-opacity=".42" stroke-width=".85" stroke-linecap="round"/>
+<path d="M678 528C674.2 519 676 508 682 501 681 495 683 490 687 487.8L687.2 478.8 693 483.8C696 482.8 699 482.8 702 483.8L708 478.8 707.2 487.8C711 491.8 711.2 497.8 708 503 712 511 711 521 705 527 696 529.2 686 529.8 678 528Z" fill="url(#g-cat)" stroke="#050303" stroke-width=".6"/>
+<path d="M708 479.4L707.2 487.8C711 491.8 711.2 497.8 708 503 712 511 711 520.2 705 526.2" fill="none" stroke="#f5f0e5" stroke-opacity=".78" stroke-width="1.15" stroke-linecap="round"/>
+<path d="M693 483.8C696 482.8 699 482.8 702 483.8" fill="none" stroke="#e5dfd3" stroke-opacity=".48" stroke-width=".85"/>
+
+<!-- Right bare dark planter -->
+<polygon points="804,546 840,546 788,562 752,557" fill="url(#g-cl)" opacity=".84"/>
+<ellipse cx="822" cy="548" rx="19" ry="5.2" fill="#050303" fill-opacity=".88"/>
+<path d="M820 516C808 494 792 482 778 478 796 486 808 500 816 516ZM824 516C828 490 842 470 858 456 848 478 838 498 828 516Z" fill="#14100e" stroke="#060403" stroke-width=".65"/>
+<path d="M778 478C796 486 808 500 816 516" fill="none" stroke="#dfd9cc" stroke-opacity=".22" stroke-width=".75"/>
+<path d="M800 516L805 547A17 4.8 0 0 0 839 547L844 516Z" fill="url(#g-p2)" stroke="#060403" stroke-width=".8"/>
+<ellipse cx="822" cy="516" rx="24" ry="6" fill="#161210" stroke="#060403" stroke-width=".75"/>
+<path d="M798.5 516A24 6 0 0 1 824 510" fill="none" stroke="#dfd9cc" stroke-opacity=".26" stroke-width=".75"/>
+<ellipse cx="822" cy="516" rx="19" ry="4" fill="#0b0807"/>
+
+<rect x="304" y="572" width="592" height="16" fill="url(#g-ua)"/>
+
+<!-- 1-point perspective arch reveal & vault soffit (native crisp stone joints) -->
+<path d="M304 444A296 296 0 0 1 896 444L875 434A275 275 0 0 0 325 434Z" fill="url(#g-vs)"/>
+<path d="M304 444A296 296 0 0 1 628 149L626 160A275 275 0 0 0 325 434Z" fill="#050303" fill-opacity=".54"/>
+<path d="M314.5 578V439A285.5 285.5 0 0 1 885.5 439V578" fill="none" stroke="#050303" stroke-opacity=".82" stroke-width="1"/>
+<polygon points="304,444 325,434 325,568 304,588" fill="url(#g-jl)"/>
+<polygon points="896,444 875,434 875,568 896,588" fill="url(#g-jr)"/>
+<path d="M304 468L325 455.7M896 468L875 455.7M304 500L325 485.4M896 500L875 485.4M304 528L325 511.4M896 528L875 511.4M304 556L325 537.4M896 556L875 537.4" stroke="#050303" stroke-width="1.25"/>
+<path d="M304 469L325 456.7M304 501L325 486.4M304 529L325 512.4M304 557L325 538.4" stroke="#f0ebe0" stroke-opacity=".22" stroke-width=".6"/>
+<path d="M674 169A275 275 0 0 1 846 314" fill="none" stroke="#faf6ec" stroke-opacity=".90" stroke-width="1.5"/>
+<path d="M325 568V434A275 275 0 0 1 875 434V568" fill="none" stroke="url(#g-ar)" stroke-width="1"/>
+<line x1="304" y1="588" x2="325" y2="568" stroke="#ece7dc" stroke-opacity=".26" stroke-width=".85"/>
+<line x1="896" y1="588" x2="875" y2="568" stroke="#050303" stroke-width="1.2"/>
+</g>
+
+<!-- LAYER 3: NATIVE-VECTOR WEATHERED LIMESTONE WALL, WING BAYS & DADO -->
+<g mask="url(#m-wall)">
+<rect x="-1600" y="116" width="4400" height="472" fill="url(#p-lime)"/>
+<!-- High-DPI grain overlay clamped to visible viewport span (never rasterizing masonry seams!) -->
+<rect x="-500" y="116" width="2200" height="472" filter="url(#f-grain)" opacity=".78"/>
+<g fill-opacity=".22">
+<rect x="72" y="204" width="72" height="56" fill="#2e2823"/><rect x="144" y="292" width="72" height="56" fill="#0b0908"/><rect x="36" y="380" width="72" height="56" fill="#2a2520"/>
+<rect x="288" y="204" width="72" height="56" fill="#302a24"/><rect x="360" y="148" width="72" height="56" fill="#27221d"/><rect x="864" y="204" width="72" height="56" fill="#352f29"/>
+<rect x="792" y="148" width="72" height="56" fill="#38312b"/><rect x="1008" y="292" width="72" height="56" fill="#2b2620"/><rect x="1080" y="380" width="72" height="56" fill="#0b0908"/>
+<rect x="936" y="468" width="72" height="56" fill="#27221d"/><rect x="108" y="468" width="72" height="56" fill="#100d0c"/>
+</g>
+<rect x="-1600" y="116" width="4400" height="472" fill="url(#g-wm)"/>
+<rect x="-1600" y="116" width="4400" height="472" fill="url(#p-we)"/>
+<rect x="760" y="470" width="240" height="118" fill="url(#g-cw)"/>
+<path d="M114 204L117 216 113 229 118 242M332 142L330 156 335 166M876 142L879 158 874 170M1052 292L1049 306 1054 318 1051 330M168 468L171 482 167 494M1022 468L1019 480 1023 496M402 172L405 182 403 191M902 356L899 368 903 379" fill="none" stroke="#050303" stroke-opacity=".76" stroke-width=".8" stroke-linecap="round"/>
+<rect x="-1600" y="117" width="4400" height="64" fill="url(#p-pat)"/>
+<rect x="-1600" y="124" width="4400" height="18" fill="url(#p-loz)"/>
+<rect x="-1600" y="142" width="4400" height="11" fill="url(#g-ds)" opacity=".86"/>
+<use href="#wb"/><use href="#wb" x="952"/>
+<path d="M-212 160H-18V172H-6V502H-18V514H-212V502H-224V172H-212ZM1218 160H1412V172H1424V502H1412V514H1218V502H1206V172H1218Z" fill="#0c0908" fill-opacity=".36" stroke="#050303" stroke-width="1.2"/>
+<rect x="-1600" y="528" width="4400" height="60" fill="#13100e" fill-opacity=".64"/>
+<rect x="-1600" y="528" width="4400" height="7" fill="#25201b"/>
+<line x1="-1600" y1="528" x2="2800" y2="528" stroke="url(#g-te)" stroke-opacity=".68" stroke-width=".9"/>
+<line x1="-1600" y1="531.5" x2="2800" y2="531.5" stroke="#070504" stroke-opacity=".6" stroke-width=".6"/>
+<line x1="-1600" y1="535" x2="2800" y2="535" stroke="#050303" stroke-width="1.6"/>
+<rect x="-1600" y="536" width="4400" height="12" fill="url(#g-ds)" opacity=".80"/>
+<rect x="-1600" y="574" width="4400" height="14" fill="url(#g-ua)" opacity=".86"/>
+<path fill="#221d19" fill-opacity=".54" fill-rule="evenodd" d="M286 588V444A314 314 0 0 1 914 444V588H896V444A296 296 0 0 0 304 444V588Z"/>
+<path d="M886 367L903 363M314 367L297 363M856 296L872 287M344 296L328 287M809 235L822 222M391 235L378 222M748 188L757 172M452 188L443 172M677 158L681 141M523 158L519 141" stroke="#050303" stroke-opacity=".92" stroke-width="1.25"/>
+<path d="M886 368L903 364M856 297L872 288M809 236L822 223M748 189L757 173M677 159L681 142" stroke="#ebe6db" stroke-opacity=".14" stroke-width=".55"/>
+<path d="M286 588V444A314 314 0 0 1 914 444V588" fill="none" stroke="#050303" stroke-opacity=".88" stroke-width="1.15"/>
+</g>
+
+<!-- 46 Small 3D Star Cutouts -->
+<g mask="url(#m-s3d)">
+<rect x="-300" y="116" width="900" height="178" fill="url(#g-s1)"/><rect x="600" y="116" width="900" height="178" fill="url(#g-s2)"/>
+<rect x="-300" y="294" width="900" height="294" fill="url(#g-s3)"/><rect x="600" y="294" width="900" height="294" fill="url(#g-s4)"/>
+<rect x="-300" y="116" width="1800" height="472" fill="url(#p-ch)" opacity=".54"/>
+</g>
+<g mask="url(#m-sf2)"><use href="#stars-back" fill="none" stroke="url(#g-st)" stroke-width=".65"/></g>
+<use href="#stars-front" fill="none" stroke="#050303" stroke-opacity=".92" stroke-width="1.05"/>
+<use href="#stars-front" fill="none" stroke="url(#g-st)" stroke-width=".55"/>
+
+<!-- LAYER 4: ARCH EDGE, COPING, RAZOR-CRISP 11-BLADE ART DECO FAN & PILASTERS -->
+<path d="M304 588V444A296 296 0 0 1 896 444V588" fill="none" stroke="#050303" stroke-width="1.55"/>
+<path d="M304 588V444A296 296 0 0 1 896 444V588" fill="none" stroke="url(#g-ar)" stroke-width="1.1"/>
+<rect x="-1600" y="106" width="4400" height="10" fill="url(#p-cop)"/>
+<rect x="-500" y="106" width="2200" height="10" filter="url(#f-grain)" opacity=".55"/>
+<line x1="-1600" y1="106" x2="2800" y2="106" stroke="url(#g-cop)" stroke-width="1.15"/>
+<rect x="-1600" y="116" width="4400" height="2.6" fill="#050303"/>
+<rect x="-1600" y="118.6" width="4400" height="13" fill="url(#g-ds)"/>
+
+<!-- 3D Sculpted 11-Blade Art Deco Fan (razor-crisp prism carving, symmetric on x=600.0) -->
+<g>
+<polygon points="482,106 704,106 686,118 464,118" fill="url(#g-ds)" opacity=".88"/>
+<polygon points="482,106 492,98 708,98 718,106" fill="url(#g-fh)" stroke="#050303" stroke-width=".95"/>
+<line x1="564" y1="98" x2="708" y2="98" stroke="#f2eee4" stroke-opacity=".44" stroke-width=".85"/>
+<path d="M496 106A104 104 0 0 1 704 106Z" fill="url(#g-fh)" stroke="#050303" stroke-width="1.15"/>
+<path d="M600 2A104 104 0 0 1 704 106" fill="none" stroke="#f5f1e7" stroke-opacity=".62" stroke-width="1.2"/>
+<path d="M500 106A100 100 0 0 1 700 106" fill="none" stroke="#060403" stroke-opacity=".55" stroke-width=".7"/>
+<path d="M504 106A96 96 0 0 1 696 106Z" fill="url(#g-fm)" stroke="#050303" stroke-width="1.05"/>
+<path d="M600 10A96 96 0 0 1 696 106" fill="none" stroke="#e8e2d6" stroke-opacity=".32" stroke-width=".8"/>
+<path d="M512 106A88 88 0 0 1 688 106Z" fill="url(#g-fc)" stroke="#050303" stroke-width=".95"/>
+<polygon points="576,14 584,6 600,6 600,14" fill="#1a1613" stroke="#050303" stroke-width=".6"/><polygon points="600,14 600,6 616,6 624,14" fill="#423b33" stroke="#050303" stroke-width=".6"/>
+<polyline points="600,6 616,6 624,14" fill="none" stroke="#f2eee4" stroke-opacity=".50" stroke-width=".8"/>
+<polygon points="591,6 600,-6 600,6" fill="#231f1b" stroke="#050303" stroke-width=".6"/><polygon points="600,6 600,-6 609,6" fill="#524a40" stroke="#050303" stroke-width=".6"/>
+<line x1="600" y1="-6" x2="609" y2="6" stroke="#f6f2e8" stroke-opacity=".62" stroke-width=".85"/>
+<!-- 10 recessed fluted valley ribs -->
+<path d="M600 106L588.8 43 593 42.4ZM600 106L607 42.4 611.2 43ZM600 106L571.2 48.8 575.4 47ZM600 106L624.6 47 628.8 48.8ZM600 106L555.8 59.4 559.6 56.6ZM600 106L640.4 56.6 644.2 59.4ZM600 106L544.4 73.8 547.2 70.2ZM600 106L652.8 70.2 655.6 73.8ZM600 106L537.6 90.8 539.2 86.6ZM600 106L660.8 86.6 662.4 90.8Z" fill="#1b1714" stroke="#050303" stroke-width=".65"/>
+<!-- 11 prism-faceted blades with crisp carved dark margins & radial limestone contrast -->
+<g stroke="#050303" stroke-width=".55" stroke-linejoin="round">
+<path fill="url(#g-bd)" d="M600 106L593.8 25.2 600 20ZM600 106L571.1 30.3 575.6 23.5ZM600 106L550.8 41.7 553.2 33.9ZM600 106L534.6 58.3 534.6 50.2ZM600 106L523.7 78.8 521.4 71ZM600 106L519.1 101.6 514.7 94.8Z"/>
+<path fill="url(#g-bdr)" d="M600 106L617 26.8 624.4 23.5ZM600 106L638.8 34.9 646.8 33.9ZM600 106L657.4 48.8 665.4 50.2ZM600 106L671.2 67.5 678.6 71ZM600 106L679.3 89.3 685.3 94.8ZM600 106L514.7 94.8 520.7 89.3Z"/>
+<path fill="url(#g-bll)" d="M600 106L575.6 23.5 583 26.8ZM600 106L553.2 33.9 561.2 34.9ZM600 106L534.6 50.2 542.6 48.8ZM600 106L521.4 71 528.8 67.5ZM600 106L685.3 94.8 680.9 101.6Z"/>
+<path fill="url(#g-blm)" d="M600 106L600 20 606.2 25.2ZM600 106L678.6 71 676.3 78.8Z"/>
+<path fill="url(#g-blr)" d="M600 106L624.4 23.5 628.9 30.3ZM600 106L646.8 33.9 649.2 41.7ZM600 106L665.4 50.2 665.4 58.3Z"/>
+</g>
+<!-- Crisp specular prism ridges -->
+<path d="M600 106L624.4 23.5M600 106L646.8 33.9M600 106L665.4 50.2" stroke="#f7f3ea" stroke-opacity=".64" stroke-width=".9"/>
+<path d="M600 106V20M600 106L678.6 71M600 106L685.3 94.8" stroke="#f0ebe0" stroke-opacity=".50" stroke-width=".8"/>
+<path d="M600 106L575.6 23.5M600 106L553.2 33.9M600 106L534.6 50.2M600 106L521.4 71" stroke="#e2ddd2" stroke-opacity=".32" stroke-width=".7"/>
+<!-- Stepped central hub & keystone spine -->
+<path d="M560 106A40 40 0 0 1 640 106Z" fill="#050303" fill-opacity=".64"/>
+<path d="M562 106A38 38 0 0 1 638 106Z" fill="url(#g-hb)" stroke="#050303" stroke-width="1.05"/>
+<path d="M600 68A38 38 0 0 1 638 106" fill="none" stroke="#f2eee4" stroke-opacity=".48" stroke-width=".9"/>
+<path d="M570 106A30 30 0 0 1 630 106Z" fill="#0d0a09" stroke="#050303" stroke-width=".8"/>
+<path d="M578 106A22 22 0 0 1 622 106Z" fill="url(#g-hb)" stroke="#050303" stroke-width=".65"/>
+<path d="M600 84A22 22 0 0 1 622 106" fill="none" stroke="#f5f1e7" stroke-opacity=".56" stroke-width=".85"/>
+<polygon points="600,88 600,106 590,99" fill="#151210" stroke="#050303" stroke-width=".5"/><polygon points="600,88 610,99 600,106" fill="#4c453d" stroke="#050303" stroke-width=".5"/>
+<line x1="600" y1="88" x2="600" y2="106" stroke="#f7f3ea" stroke-opacity=".54" stroke-width=".8"/>
+<polygon points="582,118 592,118 588,150 578,154" fill="url(#g-sl)" opacity=".72"/>
+<polygon points="588,150 592,116 600,116 600,156" fill="#191512"/><polygon points="600,156 600,116 608,116 612,150" fill="#3a342d"/>
+<polyline points="588,150 600,156 612,150" fill="none" stroke="#050303" stroke-width="1"/>
+<line x1="600" y1="116" x2="600" y2="155.5" stroke="#f2eee4" stroke-opacity=".52" stroke-width=".85"/>
+</g>
+
+<!-- Slim fluted pilasters (x=240..266 & 934..960, razor-sharp flute arrises & carved caps) -->
+<g>
+<rect x="220" y="119" width="20" height="469" fill="url(#g-sl)"/>
+<polygon points="266,116 273,120 273,588 266,588" fill="url(#g-pl)"/>
+<line x1="266" y1="116" x2="266" y2="558" stroke="#ece7dc" stroke-opacity=".40" stroke-width=".85"/>
+<rect x="240" y="116" width="26" height="442" fill="#191613"/><line x1="240" y1="116" x2="240" y2="558" stroke="#050303" stroke-width="1.25"/>
+<rect x="243" y="138" width="6" height="416" fill="url(#g-flm)"/><rect x="250" y="138" width="6" height="416" fill="url(#g-flm)"/><rect x="257" y="138" width="6" height="416" fill="url(#g-flm)"/>
+<path d="M249.2 138V554M256.2 138V554M263.2 138V554" stroke="#ebe6db" stroke-opacity=".18" stroke-width=".5"/>
+<path d="M240 220H266M240 308H266M240 396H266M240 484H266" stroke="#050303" stroke-opacity=".88" stroke-width="1.15"/>
+<polygon points="242,106 246,95 253,95 253,106" fill="#171310"/><polygon points="253,106 253,95 260,95 264,106" fill="#37312a"/><polygon points="249,95 253,87 257,95" fill="#3e372f"/>
+<rect x="235" y="116" width="36" height="11" fill="#26211c" stroke="#050303" stroke-width=".8"/><line x1="236" y1="121" x2="270" y2="121" stroke="#ece7dc" stroke-opacity=".14" stroke-width=".6"/>
+<rect x="235" y="127" width="36" height="5" fill="url(#g-ds)" opacity=".72"/><rect x="239" y="128" width="28" height="7" fill="#1c1814" stroke="#050303" stroke-width=".7"/>
+<polygon points="234,564 240,558 266,558 273,564" fill="#332c26" stroke="#050303" stroke-width=".7"/><line x1="240" y1="558" x2="266" y2="558" stroke="#ece7dc" stroke-opacity=".34" stroke-width=".8"/>
+<rect x="234" y="564" width="34" height="24" fill="#171310"/><polygon points="268,564 275,558 275,582 268,588" fill="#302a24"/>
+<line x1="234" y1="575" x2="268" y2="575" stroke="#050303" stroke-width="1.1"/><rect x="232" y="583" width="44" height="5" fill="#050303" fill-opacity=".88"/>
+
+<rect x="910" y="119" width="18" height="469" fill="url(#g-sl)"/>
+<polygon points="934,116 927,120 927,588 934,588" fill="#120f0d"/>
+<rect x="934" y="116" width="26" height="442" fill="#1b1815"/><line x1="960" y1="116" x2="960" y2="558" stroke="#ece7dc" stroke-opacity=".36" stroke-width=".85"/>
+<rect x="937" y="138" width="6" height="416" fill="url(#g-flm)"/><rect x="944" y="138" width="6" height="416" fill="url(#g-flm)"/><rect x="951" y="138" width="6" height="416" fill="url(#g-flm)"/>
+<path d="M943.2 138V554M950.2 138V554M957.2 138V554" stroke="#ebe6db" stroke-opacity=".18" stroke-width=".5"/>
+<path d="M934 220H960M934 308H960M934 396H960M934 484H960" stroke="#050303" stroke-opacity=".88" stroke-width="1.15"/>
+<polygon points="936,106 940,95 947,95 947,106" fill="#171310"/><polygon points="947,106 947,95 954,95 958,106" fill="#37312a"/><polygon points="943,95 947,87 951,95" fill="#3e372f"/>
+<rect x="929" y="116" width="36" height="11" fill="#26211c" stroke="#050303" stroke-width=".8"/><line x1="930" y1="121" x2="964" y2="121" stroke="#ece7dc" stroke-opacity=".14" stroke-width=".6"/>
+<rect x="929" y="127" width="36" height="5" fill="url(#g-ds)" opacity=".72"/><rect x="933" y="128" width="28" height="7" fill="#1c1814" stroke="#050303" stroke-width=".7"/>
+<polygon points="927,564 934,558 960,558 966,564" fill="#332c26" stroke="#050303" stroke-width=".7"/><line x1="934" y1="558" x2="960" y2="558" stroke="#ece7dc" stroke-opacity=".32" stroke-width=".8"/>
+<rect x="932" y="564" width="34" height="24" fill="#171310"/><polygon points="932,564 925,558 925,582 932,588" fill="#110e0c"/>
+<line x1="932" y1="575" x2="966" y2="575" stroke="#050303" stroke-width="1.1"/><rect x="924" y="583" width="44" height="5" fill="#050303" fill-opacity=".88"/>
+</g>
+
+<!-- LAYER 5: NATIVE-VECTOR STONE TABLETOP, DUAL-SOURCE POOLS & CRISP PERSIAN RUG -->
+<rect x="-1600" y="588" width="4400" height="110" fill="#181411"/>
+<polygon points="424,588 748,588 652,698 304,698" fill="url(#g-tm)"/>
+<rect x="-1600" y="698" width="4400" height="13" fill="#231e1a"/>
+<rect x="-500" y="588" width="2200" height="123" filter="url(#f-grain)" opacity=".72"/>
+<rect x="680" y="588" width="410" height="122" fill="url(#g-cp)"/>
+<rect x="-1600" y="588" width="4400" height="110" fill="url(#p-we)"/>
+<rect x="-1600" y="588" width="4400" height="8" fill="url(#g-ds)" opacity=".62"/>
+<polygon points="234,588 268,588 214,612 184,610" fill="url(#g-cl)" opacity=".56"/>
+<polygon points="926,588 966,588 914,610 882,608" fill="url(#g-cl)" opacity=".48"/>
+<line x1="-1600" y1="588" x2="2800" y2="588" stroke="url(#g-te)" stroke-width="1.15"/>
+<path d="M304 588L193.3 698M896 588L1006.7 698M150 588L-18.4 698M1050 588L1218.4 698" stroke="#050303" stroke-opacity=".68" stroke-width="1.1"/>
+<path d="M305.2 588L194.5 698M897.2 588L1007.9 698" stroke="#e5dfd3" stroke-opacity=".09" stroke-width=".6"/>
+<line x1="-1600" y1="698" x2="2800" y2="698" stroke="url(#g-te)" stroke-width="1.2"/>
+<line x1="-1600" y1="704.5" x2="2800" y2="704.5" stroke="#060403" stroke-opacity=".45" stroke-width=".7"/>
+<line x1="-1600" y1="711" x2="2800" y2="711" stroke="#050303" stroke-width="2"/>
+<rect x="-1600" y="713" width="4400" height="7" fill="#13100e"/>
+
+<!-- High-Density Woven Persian Rug (100% crisp native vector weave, zero filter softening) -->
+<g>
+<polygon points="383,604 817,604 873,685 327,685" fill="#050303" fill-opacity=".82"/>
+<rect x="332" y="681" width="536" height="2.6" fill="#170e0c"/>
+<!-- Finer, higher-density cool-silver left & warm-amber right fringes -->
+<path d="M385 606.5h-16M382 610.5h-16M379 614.5h-17M376 618.5h-17M373 622.5h-17M370 626.5h-17M367 630.5h-18M364 634.5h-18M361 638.5h-18M358 642.5h-18M355 646.5h-19M352 650.5h-19M349 654.5h-19M346 658.5h-19M343 662.5h-19M340 666.5h-19M337 670.5h-19M334 674.5h-19M332 678.5h-19" stroke="#dfd9cc" stroke-opacity=".38" stroke-width=".75"/>
+<path d="M815 606.5h16M818 610.5h16M821 614.5h17M824 618.5h17M827 622.5h17M830 626.5h17M833 630.5h18M836 634.5h18M839 638.5h18M842 642.5h18M845 646.5h19M848 650.5h19M851 654.5h19M854 658.5h19M857 662.5h19M860 666.5h19M863 670.5h19M866 674.5h19M868 678.5h19" stroke="#e6b36c" stroke-opacity=".44" stroke-width=".75"/>
+<polygon points="386,604 814,604 868,681 332,681" fill="#2d1a15" stroke="#080504" stroke-width="1"/>
+<polygon points="386,604 814,604 868,681 332,681" fill="url(#p-wool)"/>
+<polygon points="391,607 809,607 860,678 340,678" fill="none" stroke="#946a44" stroke-opacity=".34" stroke-width=".65"/>
+<polygon points="395,609.5 805,609.5 854,675.5 346,675.5" fill="none" stroke="#e5ddc9" stroke-opacity=".28" stroke-width=".75" stroke-dasharray="2.6 2"/>
+<polygon points="405,615.5 795,615.5 839,668.5 361,668.5" fill="#19100f" stroke="#e5ddc9" stroke-opacity=".36" stroke-width=".85"/>
+<polygon points="405,615.5 795,615.5 839,668.5 361,668.5" fill="url(#p-wool)"/>
+<polygon points="410,618.5 790,618.5 831,665.5 369,665.5" fill="none" stroke="#9c724a" stroke-opacity=".36" stroke-width=".65"/>
+<path d="M418 612.2l5-1.9 5 1.9-5 1.9zM458 612.2l5-1.9 5 1.9-5 1.9zM498 612.2l5-1.9 5 1.9-5 1.9zM538 612.2l5-1.9 5 1.9-5 1.9zM595 612.2l5-1.9 5 1.9-5 1.9zM652 612.2l5-1.9 5 1.9-5 1.9zM692 612.2l5-1.9 5 1.9-5 1.9zM732 612.2l5-1.9 5 1.9-5 1.9zM772 612.2l5-1.9 5 1.9-5 1.9zM386 672.2l6-2.3 6 2.3-6 2.3zM438 672.2l6-2.3 6 2.3-6 2.3zM490 672.2l6-2.3 6 2.3-6 2.3zM542 672.2l6-2.3 6 2.3-6 2.3zM594 672.2l6-2.3 6 2.3-6 2.3zM646 672.2l6-2.3 6 2.3-6 2.3zM698 672.2l6-2.3 6 2.3-6 2.3zM750 672.2l6-2.3 6 2.3-6 2.3zM802 672.2l6-2.3 6 2.3-6 2.3z" fill="none" stroke="#e5ddc9" stroke-opacity=".36" stroke-width=".75"/>
+<path d="M405 615.5H456C438 623.5 422 629.5 394 631.5ZM795 615.5H744C762 623.5 778 629.5 806 631.5ZM361 668.5H426C406 659.5 390 652.5 370 649.5ZM839 668.5H774C794 659.5 810 652.5 830 649.5Z" fill="#321d17" stroke="#e5ddc9" stroke-opacity=".36" stroke-width=".8"/>
+<g fill="none" stroke="#e5ddc9" stroke-opacity=".28" stroke-width=".75"><path d="M454 642l12-6.8 12 6.8-12 6.8zM746 642l-12-6.8-12 6.8 12 6.8zM460 642l6-3.4 6 3.4-6 3.4zM740 642l-6-3.4-6 3.4 6 3.4z"/><circle cx="466" cy="642" r="1.4" fill="#e5ddc9" fill-opacity=".35"/><circle cx="734" cy="642" r="1.4" fill="#e5ddc9" fill-opacity=".35"/></g>
+<g stroke="#e5ddc9" stroke-width=".8">
+<polygon points="498,642 520,635.5 538,642 520,648.5" fill="#362019" stroke-opacity=".42"/><polygon points="702,642 680,635.5 662,642 680,648.5" fill="#362019" stroke-opacity=".42"/>
+<polygon points="600,620 648,630.5 666,642 648,653.5 600,664 552,653.5 534,642 552,630.5" fill="#3b221b" stroke-opacity=".50"/>
+<polygon points="600,626.5 632,634.5 644,642 632,649.5 600,657.5 568,649.5 556,642 568,634.5" fill="#18100f" stroke-opacity=".56"/>
+<polygon points="600,633.5 617,642 600,650.5 583,642" fill="#342019" stroke-opacity=".60"/>
+<polygon points="600,637.5 608,642 600,646.5 592,642" fill="#e8e0cc" fill-opacity=".54" stroke="none"/>
+</g>
+<polygon points="386,604 814,604 868,681 332,681" fill="url(#g-rmb)"/>
+<polygon points="386,604 814,604 868,681 332,681" fill="url(#g-rcw)"/>
+</g>
+
+<!-- LAYER 6: HIGH-DETAIL TABLETOP CURIOS (CRISP MICRO-DETAIL & DUAL-SOURCE CHIAROSCURO) -->
+<!-- Stacked antique leather books (raised spine cords, cover tooling & fine page striations) -->
+<g>
+<polygon points="74,668 186,672 136,688 30,680" fill="url(#g-cl)" opacity=".9"/>
+<polygon points="78,666 174,660 194,649 194,653 172,676 78,681" fill="#050303" fill-opacity=".9"/>
+<polygon points="104,642 192,636 172,658 80,664" fill="url(#g-bk)" stroke="#060403" stroke-width=".85"/>
+<polygon points="109,644.5 184,639.5 168,656 89,661" fill="none" stroke="#e5ddc9" stroke-opacity=".11" stroke-width=".6"/>
+<polygon points="80,664 172,658 172,673 80,679" fill="#15110e" stroke="#060403" stroke-width=".85"/>
+<path d="M94 663v15M112 662v15M130 660.8v15M148 659.6v15M164 658.5v15" stroke="#e5ddc9" stroke-opacity=".22" stroke-width=".85"/>
+<path d="M95.2 663v15M113.2 662v15M131.2 660.8v15M149.2 659.6v15M165.2 658.5v15" stroke="#050303" stroke-opacity=".8" stroke-width=".75"/>
+<polygon points="172,658 192,636 192,651 172,673" fill="#372e26" stroke="#060403" stroke-width=".85"/>
+<line x1="172" y1="658" x2="192" y2="636" stroke="#f2eee4" stroke-opacity=".46" stroke-width=".7"/>
+<path d="M172 660.5L192 638.5M172 663L192 641M172 665.5L192 643.5M172 668L192 646M172 670.5L192 648.5" stroke="#ece7dc" stroke-opacity=".22" stroke-width=".55"/>
+<polygon points="94,656 170,652 186,633 170,656 92,660" fill="#050303" fill-opacity=".84"/>
+<polygon points="116,626 184,622 168,642 96,646" fill="url(#g-bk)" stroke="#060403" stroke-width=".85"/>
+<polygon points="120,628.5 177,625 164,640 103,643.5" fill="none" stroke="#e5ddc9" stroke-opacity=".14" stroke-width=".6"/>
+<polyline points="116,626 184,622 168,642" fill="none" stroke="#f0ebe0" stroke-opacity=".36" stroke-width=".85"/>
+<polygon points="96,646 168,642 168,654 96,658" fill="#191410" stroke="#060403" stroke-width=".85"/>
+<path d="M110 645.2v12M132 644v12M154 642.8v12" stroke="#e5ddc9" stroke-opacity=".20" stroke-width=".8"/>
+<polygon points="168,642 184,622 184,634 168,654" fill="#3e342b" stroke="#060403" stroke-width=".85"/>
+<path d="M168 644.5L184 624.5M168 647L184 627M168 649.5L184 629.5M168 652L184 632" stroke="#f0ebe0" stroke-opacity=".26" stroke-width=".55"/>
+</g>
+
+<!-- Sculptural lidded fluted classical urn (crisp 7-flute gadrooning, collared neck & turned finial) -->
+<g>
+<polygon points="246,660 314,660 246,682 174,675" fill="url(#g-cl)" opacity=".9"/>
+<ellipse cx="280" cy="662.5" rx="35.5" ry="9.2" fill="#050303" fill-opacity=".9"/>
+<ellipse cx="280" cy="661" rx="34" ry="8.5" fill="url(#g-urn)" stroke="#050303" stroke-width=".95"/>
+<path d="M252 648V659A28 7 0 0 0 308 659V648Z" fill="url(#g-urn)"/>
+<ellipse cx="280" cy="648" rx="28" ry="6.5" fill="#25201c" stroke="#060403" stroke-width=".75"/>
+<path d="M280 641.5A28 6.5 0 0 1 307.5 648" fill="none" stroke="#ece7dc" stroke-opacity=".34" stroke-width=".8"/>
+<path d="M250 554L256 566C246 584 246 610 262 632L266 646A14 3.8 0 0 0 294 646L298 632C314 610 314 584 304 566L310 554Z" fill="url(#g-urn)" stroke="#050303" stroke-width=".95"/>
+<path d="M256 566A24 4.5 0 0 0 304 566M262 632A18 3.5 0 0 0 298 632" fill="none" stroke="#060403" stroke-opacity=".68" stroke-width=".8"/>
+<!-- Crisp 3D-tracking vertical flutes -->
+<path d="M259 568C253 587 255 608 265 630M269 565C265 586 266 608 272 631M280 564V632M291 565C295 586 294 608 288 631M300 568C306 587 304 608 295 630" fill="none" stroke="#050303" stroke-opacity=".54" stroke-width=".95"/>
+<path d="M281 564V632M292 565C296 586 295 608 289 631M301 568C307 587 305 608 296 630" fill="none" stroke="#f0ebe0" stroke-opacity=".26" stroke-width=".75"/>
+<ellipse cx="280" cy="554" rx="30" ry="7.2" fill="url(#g-urn)" stroke="#050303" stroke-width=".8"/>
+<path d="M254 553C260 535.5 300 535.5 306 553Z" fill="url(#g-urn)" stroke="#060403" stroke-width=".7"/>
+<path d="M280 539.5C292.5 540.5 302.5 545.5 306 553" fill="none" stroke="#f5f1e7" stroke-opacity=".58" stroke-width=".95"/>
+<path d="M275 538C275 530 285 530 285 538Z" fill="url(#g-urn)" stroke="#060403" stroke-width=".6"/><circle cx="280" cy="528" r="3.3" fill="url(#g-urn)" stroke="#060403" stroke-width=".55"/>
+<path d="M280 524.8A3.2 3.2 0 0 1 283 528.5" fill="none" stroke="#f7f3ea" stroke-opacity=".66" stroke-width=".85"/>
+<path d="M253 572C236 572 236 600 253 608" fill="none" stroke="#1e1915" stroke-width="2.4"/>
+<path d="M253 572C239 573 239 598 253 606" fill="none" stroke="#050303" stroke-width=".8"/>
+<path d="M307 572C324 572 324 600 307 608" fill="none" stroke="#2a241f" stroke-width="2.4"/>
+<path d="M308 571.5C325 572 325 599 308 607.5" fill="none" stroke="#f2eee4" stroke-opacity=".54" stroke-width="1.15"/>
+<path d="M304 566C313 584 313 609 298 631" fill="none" stroke="#f7f3ea" stroke-opacity=".70" stroke-width="1.25" stroke-linecap="round"/>
+</g>
+
+<!-- Parchment, faceted inkwell & detailed feather quill -->
+<g>
+<polygon points="366,652 458,646 476,680 370,687" fill="#050303" fill-opacity=".70"/>
+<polygon points="366,650 456,644 474,678 370,685" fill="url(#g-bk)" stroke="#080605" stroke-width=".9"/>
+<polyline points="366,650 456,644 474,678" fill="none" stroke="#f0ebe0" stroke-opacity=".40" stroke-width=".85"/>
+<path d="M377 655.5L445 650.8M379 660.5L439 656.4M380.5 665.5L442 661.2M382 670.5L428 667.4M384 675.5L416 673.4" stroke="#e5ddc9" stroke-opacity=".28" stroke-width=".7"/>
+<ellipse cx="450" cy="670.2" rx="6.8" ry="4" fill="#050303" fill-opacity=".72"/>
+<ellipse cx="450" cy="669" rx="6.4" ry="3.6" fill="#882e2e" stroke="#361010" stroke-width=".75"/>
+<ellipse cx="450" cy="668.8" rx="4.2" ry="2.2" fill="none" stroke="#4a1616" stroke-width=".6"/>
+<path d="M448 666.2A5.5 2.8 0 0 1 455 668.5" fill="none" stroke="#eba29c" stroke-opacity=".48" stroke-width=".75"/>
+<polygon points="370,652 406,652 370,665 332,660" fill="url(#g-cl)" opacity=".88"/>
+<polygon points="367,653 401,653 411,645 401,655.5 367,655.5" fill="#050303" fill-opacity=".9"/>
+<polygon points="370,630 398,630 408,622 380,622" fill="#322c26" stroke="#060403" stroke-width=".6"/>
+<polygon points="370,630 398,630 400,653 368,653" fill="#15110f" stroke="#050303" stroke-width=".8"/>
+<polygon points="398,630 408,622 410,645 400,653" fill="#38312b" stroke="#050303" stroke-width=".8"/>
+<polyline points="398,653 398,630 408,622" fill="none" stroke="#f2eee4" stroke-opacity=".54" stroke-width=".9"/>
+<ellipse cx="389" cy="625" rx="9" ry="3.6" fill="#211c18" stroke="#060403" stroke-width=".75"/>
+<path d="M389 621.4A9 3.6 0 0 1 398 625" fill="none" stroke="#f2eee4" stroke-opacity=".50" stroke-width=".8"/>
+<ellipse cx="389" cy="625" rx="5.5" ry="2.2" fill="#060403"/>
+<path d="M402 588C394 562 406 530 448 510 436 546 422 574 402 588Z" fill="#201b17" stroke="#070504" stroke-width=".65"/>
+<path d="M408 583C416 556 429 532 448 510 436 546 422 574 402 588Z" fill="#322c26" fill-opacity=".82"/>
+<path d="M390 625C398 590 418 548 448 510" fill="none" stroke="#f7f3ea" stroke-opacity=".86" stroke-width="1.35" stroke-linecap="round"/>
+<path d="M448 510C436 546 422 574 402 588" fill="none" stroke="#ece7dc" stroke-opacity=".50" stroke-width=".85"/>
+<path d="M406 578L399 568M411 568L403 557M416 558L409 546M422 548L415 536M428 538L422 527M414 567L423 563M419 557L429 553M425 546L436 542M432 535L441 531" stroke="#e5dfd3" stroke-opacity=".34" stroke-width=".65"/>
+</g>
+
+<!-- Classical bust on stepped 3D plinth (dual-lit cool moon left / warm amber right, sculpted hair & drapery) -->
+<g>
+<polygon points="780,653 838,653 792,670 736,665" fill="url(#g-cl)" opacity=".9"/>
+<polygon points="779,645 794,655 839,655 839,658 793,658 777,647" fill="#050303" fill-opacity=".92"/>
+<polygon points="780,602 794,610 794,655 780,645" fill="#13100e" stroke="#050303" stroke-width=".85"/>
+<polygon points="794,610 838,610 838,655 794,655" fill="url(#g-pf)" stroke="#050303" stroke-width=".85"/>
+<path d="M794 615H838M794 650H838" stroke="#060403" stroke-opacity=".75" stroke-width=".8"/>
+<polygon points="780,602 824,602 838,610 794,610" fill="#312820" stroke="#050303" stroke-width=".8"/>
+<line x1="824" y1="602" x2="838" y2="610" stroke="#eba952" stroke-opacity=".46" stroke-width=".85"/>
+<line x1="838" y1="610" x2="838" y2="655" stroke="#f2c67e" stroke-opacity=".70" stroke-width="1.1"/>
+<ellipse cx="810" cy="606.8" rx="16.5" ry="4.8" fill="#050303" fill-opacity=".84"/>
+<ellipse cx="810" cy="606" rx="16" ry="4.5" fill="url(#g-pf)" stroke="#060403" stroke-width=".6"/>
+<path d="M798 605L788 587C786 575 794 567 804 564L806 553C800 549 798 543 798 539L795 536 799 531C799 521 806 515 816 516 826 517 831 524 831 533 835 535 836 541 831 545 828 550 823 553 821 555L823 564C833 568 839 577 836 589L826 605Z" fill="url(#g-bu)" stroke="#060403" stroke-width=".85"/>
+<!-- Crisp sculptural brow, cheekbone, neck & drapery folds -->
+<path d="M806 553C811 556.5 817 556.5 821 555M802 529C807 526 814 526 820 528M794 580Q812 587 832 577M796 586Q812 593 830 583" fill="none" stroke="#060403" stroke-opacity=".68" stroke-width="1"/>
+<path d="M798 587Q813 594 831 584M806 565Q814 571 823 565" fill="none" stroke="#eba952" stroke-opacity=".28" stroke-width=".8"/>
+<path d="M799 531C799 521 806 515 815 516M788 587C786 576 792 568 801 565" fill="none" stroke="#e5dfd3" stroke-opacity=".28" stroke-width=".85"/>
+<path d="M816 516C826 517 831 524 831 533 835 535 836 541 831 545 828 550 823 553 821 555L823 564C833 568 838 577 836 589" fill="none" stroke="#f4c87e" stroke-opacity=".84" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+
+<!-- Antique brass chamberstick & candle flame at (876, 594) -->
+<g>
+<polygon points="856,672 896,672 862,684 824,680" fill="url(#g-cl)" opacity=".78"/>
+<ellipse cx="876" cy="672" rx="23.5" ry="7.6" fill="#050303" fill-opacity=".92"/>
+<ellipse cx="876" cy="670" rx="22" ry="7" fill="url(#g-br)" stroke="#060403" stroke-width=".9"/>
+<ellipse cx="876" cy="669" rx="16" ry="4.5" fill="#18120c" stroke="#eba952" stroke-opacity=".40" stroke-width=".8"/>
+<path d="M860 668A22 7 0 0 1 892 668" fill="none" stroke="#f4c87e" stroke-opacity=".42" stroke-width=".85"/>
+<path d="M896 668C906 667 907 657 898 656 893 655 891 661 895 665" fill="none" stroke="#eba952" stroke-opacity=".50" stroke-width="1.4"/>
+<path d="M869 656V669A7 2.4 0 0 0 883 669V656Z" fill="url(#g-br)" stroke="#060403" stroke-width=".75"/>
+<ellipse cx="876" cy="656" rx="8.2" ry="2.4" fill="url(#g-br)" stroke="#060403" stroke-width=".6"/>
+<path d="M871 609V656A5 1.8 0 0 0 881 656V609Z" fill="url(#g-wx)" stroke="#070504" stroke-width=".7"/>
+<path d="M872 612C873.5 617 873.2 622 872.5 626M879 611C878.5 615 879.2 618 879 621" fill="none" stroke="#8c683d" stroke-opacity=".68" stroke-width=".85" stroke-linecap="round"/>
+<ellipse cx="876" cy="609" rx="5" ry="1.8" fill="#755530" stroke="#f6ce84" stroke-opacity=".78" stroke-width=".75"/>
+<line x1="876" y1="609" x2="876" y2="603" stroke="#15100c" stroke-width="1.3"/>
+<line x1="876" y1="605" x2="876" y2="602.5" stroke="#eba952" stroke-opacity=".90" stroke-width="1"/>
+<circle cx="876" cy="594" r="34" fill="url(#g-fl)" class="flame-aura"/>
+<circle cx="876" cy="594" r="13" fill="#eba952" fill-opacity=".14"/>
+<g class="flame-live">
+<path d="M876 577.5C882.2 587 883 597 876 602.2 869 597 869.8 587 876 577.5Z" fill="#d48024"/>
+<path d="M876 583.5C879.8 589.8 880.2 597 876 601.2 871.8 597 872.2 589.8 876 583.5Z" fill="#f3c572"/>
+<path d="M876 590.5C877.8 593.8 878 598 876 600.2 874 598 874.2 593.8 876 590.5Z" fill="#fdf9ef"/>
+</g>
+</g>
+
+<!-- Glazed ceramic teapot & teacup (crisp specular glaze, collar rings & saucer well) -->
+<g>
+<polygon points="944,657 986,657 1018,668 964,672" fill="url(#g-cr)" opacity=".78"/>
+<ellipse cx="956" cy="659.5" rx="23.5" ry="6.6" fill="#050303" fill-opacity=".92"/>
+<path d="M916 590C912 580 920 572 915 562M922 586C926 576 920 568 924 558" fill="none" stroke="#ece0c8" stroke-opacity=".24" stroke-width=".85" stroke-linecap="round"/>
+<path d="M934 630C920 626 920 606 912 598L917 596C926 604 926 616 936 618Z" fill="url(#g-tp)" stroke="#060403" stroke-width=".8"/>
+<path d="M912 598C920 606 920 626 934 630" fill="none" stroke="#f4c87e" stroke-opacity=".74" stroke-width="1.05" stroke-linecap="round"/>
+<path d="M978 612C998 608 1000 636 978 640" fill="none" stroke="#1e1814" stroke-width="2.4"/>
+<path d="M978 613C995 610 997 635 978 639" fill="none" stroke="#050303" stroke-width=".8"/>
+<ellipse cx="956" cy="658" rx="22" ry="6" fill="#110d0b"/>
+<path d="M934 606H978C990 618 988 642 972 652L974 657A18 5 0 0 1 938 657L940 652C924 642 922 618 934 606Z" fill="url(#g-tp)" stroke="#060403" stroke-width=".95"/>
+<path d="M929 628A27 5.5 0 0 0 983 628" fill="none" stroke="#060403" stroke-opacity=".42" stroke-width=".7"/>
+<ellipse cx="956" cy="606" rx="22" ry="6" fill="#261f19" stroke="#060403" stroke-width=".75"/>
+<path d="M938 605C944 592.5 968 592.5 974 605Z" fill="url(#g-tp)" stroke="#060403" stroke-width=".7"/>
+<circle cx="956" cy="593" r="4.1" fill="url(#g-tp)" stroke="#060403" stroke-width=".6"/>
+<path d="M934 610C924 621 925 638 938 649" fill="none" stroke="#f6ce84" stroke-opacity=".82" stroke-width="1.35" stroke-linecap="round"/>
+<path d="M939 614C932 622 933 634 941 642" fill="none" stroke="#eba952" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M938 605C941 598 948 594 956 593.5" fill="none" stroke="#eba952" stroke-opacity=".58" stroke-width=".9"/>
+
+<polygon points="972,677 1010,677 1034,684 992,686" fill="url(#g-cr)" opacity=".76"/>
+<ellipse cx="986" cy="677.5" rx="25" ry="7.6" fill="#050303" fill-opacity=".92"/>
+<ellipse cx="986" cy="676" rx="24" ry="7.2" fill="url(#g-tc)" stroke="#060403" stroke-width=".85"/>
+<path d="M963 675A24 7.2 0 0 1 986 668.8" fill="none" stroke="#eba952" stroke-opacity=".38" stroke-width=".85"/>
+<path d="M970 656L975 674A11 3.2 0 0 0 997 674L1002 656Z" fill="url(#g-tc)" stroke="#060403" stroke-width=".85"/>
+<ellipse cx="986" cy="656" rx="16" ry="4.8" fill="#261f19" stroke="#060403" stroke-width=".75"/>
+<path d="M970 656A16 4.8 0 0 1 992 651.6" fill="none" stroke="#f4c87e" stroke-opacity=".64" stroke-width=".95"/>
+<ellipse cx="986" cy="656.5" rx="12.5" ry="3.2" fill="#0c0907"/>
+<path d="M976 656.5A11 2.4 0 0 1 988 654.4" fill="none" stroke="#eba952" stroke-opacity=".34" stroke-width=".7"/>
+<line x1="971" y1="658" x2="975" y2="673" stroke="#f4c87e" stroke-opacity=".64" stroke-width="1.05" stroke-linecap="round"/>
+<path d="M1001 660C1010 660 1010 670 999 671" fill="none" stroke="#221b17" stroke-width="1.6"/>
+</g>
+
+<!-- Pocket watch (crisp 12-hour chapter ring, sub-dial, fluted crown & articulated bow) -->
+<g>
+<ellipse cx="1088" cy="663.5" rx="27" ry="10.2" fill="#050303" fill-opacity=".88"/>
+<ellipse cx="1086" cy="660" rx="22" ry="10.5" fill="#110e0c"/>
+<ellipse cx="1086" cy="657" rx="22" ry="10" fill="url(#g-wc)" stroke="#060403" stroke-width=".95"/>
+<path d="M1064.5 658A22 10 0 0 1 1086 647" fill="none" stroke="#eba952" stroke-opacity=".48" stroke-width=".95"/>
+<ellipse cx="1086" cy="657" rx="16.5" ry="7.2" fill="#120f0d" stroke="#050303" stroke-width=".65"/>
+<ellipse cx="1086" cy="657" rx="13.8" ry="5.8" fill="none" stroke="#dfd7c4" stroke-opacity=".14" stroke-width=".5"/>
+<ellipse cx="1086" cy="659.8" rx="4.2" ry="1.8" fill="none" stroke="#dfd7c4" stroke-opacity=".18" stroke-width=".5"/>
+<path d="M1072 655A16 7 0 0 1 1094 651" fill="none" stroke="#e5dfd3" stroke-opacity=".20" stroke-width="1.35"/>
+<path d="M1086 650.2v1.8M1086 662v1.8M1070.2 657h3.2M1098.6 657h3.2M1074.5 652.2l1.8 1M1097.5 652.2l-1.8 1M1074.5 661.8l1.8-1M1097.5 661.8l-1.8-1M1079.5 650.8l.9 1.2M1092.5 650.8l-.9 1.2M1079.5 663.2l.9-1.2M1092.5 663.2l-.9-1.2" stroke="#e5ddc9" stroke-opacity=".40" stroke-width=".7"/>
+<path d="M1086 657V651.2M1086 657L1096 659" stroke="#f2eee4" stroke-opacity=".64" stroke-width="1" stroke-linecap="round"/>
+<circle cx="1086" cy="657" r="1.15" fill="#eba952"/>
+<rect x="1083.5" y="645" width="5" height="2.6" rx=".7" fill="#322921" stroke="#060403" stroke-width=".55"/>
+<ellipse cx="1086" cy="643.6" rx="5.5" ry="2.5" fill="none" stroke="#e5ddc9" stroke-opacity=".38" stroke-width=".9"/>
+</g>
+</svg>
+    </div>
+    <footer class="foot">
+      <ul class="nav">
+        <li><a href="#project"><span class="icon" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M28 100V48A22 22 0 0 1 72 48V100Z" fill="#ece8df"/></svg></span><span class="label"><span>sample: project</span><span class="dot" aria-hidden="true"></span></span></a></li>
+        <li><a href="https://r9bby.tumblr.com/" target="_blank" rel="noopener" class="tc-link" aria-label="tumblr: THE REST IS HISTORY (opens in a new tab)"><span class="icon tc-icon" aria-hidden="true"><span class="tc-cube"><span class="tc-face tc-f1"></span><span class="tc-face tc-f2"></span><span class="tc-face tc-f3"></span><span class="tc-face tc-f4"></span><span class="tc-face tc-f5"></span><span class="tc-face tc-f6"></span></span></span><span class="label"><span>tumblr</span><span class="dot" aria-hidden="true"></span></span></a></li>
+        <li><a href="#instagram"><span class="icon" aria-hidden="true"><svg viewBox="0 0 100 100"><mask id="moon-cut"><rect width="100" height="100" fill="#fff"/><circle cx="44" cy="46" r="18" fill="#000"/></mask><circle cx="52" cy="50" r="24" fill="#ece8df" mask="url(#moon-cut)"/></svg></span><span class="label"><span>sample: instagram</span><span class="dot" aria-hidden="true"></span></span></a></li>
+        <li><a href="#elsewhere"><span class="icon" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="22,100 58,0 78,0 44,100" fill="#ece8df"/></svg></span><span class="label"><span>sample: elsewhere</span><span class="dot" aria-hidden="true"></span></span></a></li>
+      </ul>
+      <div class="foot-meta"><div class="note">mockup · sample links</div></div>
+    </footer>
+  </div>
+</main>
+<script>
+/* Tumblr cube: always tumbles in a random direction that keeps changing; drag to spin (a drag never opens the link);
+   holds still under reduced motion. */
+(function () {
+  var link = document.querySelector('.tc-link'); if (!link) return;
+  var box = link.querySelector('.tc-icon'), cube = link.querySelector('.tc-cube');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var rx = -20, ry = -35, rz = 0, vx = 0, vy = 0, vz = 0, tx = 0, ty = 0, tz = 0, next = 0, down = null, moved = 0;
+  function pick(now) {           // a new random direction and speed every 1.5 - 4 s
+    var a = Math.random() * Math.PI * 2, sp = 0.25 + Math.random() * 0.45;
+    tx = Math.cos(a) * sp; ty = Math.sin(a) * sp; tz = (Math.random() - 0.5) * 0.3;
+    next = now + 1500 + Math.random() * 2500;
+  }
+  function draw() { cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg)'; }
+  box.addEventListener('pointerdown', function (e) {
+    down = { x: e.clientX, y: e.clientY }; moved = 0; box.classList.add('tc-drag');
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!down) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    ry += dx * 0.6; rx -= dy * 0.6; vy = dx * 0.6; vx = -dy * 0.6; vz = 0;
+    down = { x: e.clientX, y: e.clientY }; draw();
+  });
+  function up() { down = null; box.classList.remove('tc-drag'); }
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  link.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); moved = 0; } });
+  var last = 0;
+  (function tick(now) {
+    now = now || 0;
+    var f = last ? Math.min(4, (now - last) / 16.67) : 1;   // frames at 60 Hz: same speed on 60, 120 or 144 Hz screens
+    last = now;
+    if (!down) {
+      if (now > next) pick(now);
+      var k = still.matches ? 0 : 1, ease = 1 - Math.pow(0.97, f);
+      vx += (tx * k - vx) * ease; vy += (ty * k - vy) * ease; vz += (tz * k - vz) * ease;   // ease into the new direction
+      rx += vx * f; ry += vy * f; rz += vz * f;
+    }
+    draw(); requestAnimationFrame(tick);
+  })();
+})();
+</script>
+<script>
+/* engrave.js - Dither Lab line engraving (M1 Nocturne Arch look), no library.
+   Turns a picture or an inline SVG scene into horizontal engraved lines: brighter = thicker, brighter lines
+   ("smooth"), or the M1 mockup's three fixed line weights ("tiers"). Used by Engrave Studio and by pages
+   (apply_to_page.py inlines this file).
+
+   Engrave.process(src, W, H, settings, dpr)  -> ImageData-like Uint8ClampedArray (RGBA)
+   Engrave.attach(svg, wrap, settings)        -> controller {set(partial), refresh(), settings}
+   Engrave.panel(controller, presets)         -> adds the tuning panel (Copy settings / mode / sliders)
+*/
+(function (root) {
+  'use strict';
+  var DEFAULTS = {
+    mode: 'smooth',          // smooth | tiers | off
+    pitch: 6,                // line spacing in CSS px (x devicePixelRatio on screen)
+    tint: 0.35,              // 0 = pure ink colour, 1 = the picture's own hue
+    gain: 1.6,               // brightness multiplier before engraving
+    curve: 1.25,             // smooth: line width = floor + (1 - floor) * lum^curve
+    floor: 0.08,             // smooth: thinnest line (share of the pitch) in black areas
+    opMin: 0.22,             // smooth: line opacity in black areas (1 in white areas)
+    ink: [230, 222, 201],    // line colour (M1 mockup cream #e6dec9)
+    ground: [21, 17, 15],    // paper colour (M1 mockup #15110f)
+    tierCuts: [0.22, 0.5],   // tiers: brightness cuts between the 3 weights
+    tiers: [[0.12, 1], [0.38, 1.8], [0.80, 2.8]]   // tiers: [opacity, stroke width at a 6 px pitch]
+  };
+
+  function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in (b || {})) o[k] = b[k]; return o; }
+
+  function process(d, W, H, s, dpr) {
+    s = merge(DEFAULTS, s); dpr = dpr || 1;
+    var o = new Uint8ClampedArray(W * H * 4), P = Math.max(2, s.pitch * dpr);
+    var ink = s.ink, gr = s.ground, t = s.tint;
+    for (var y = 0; y < H; y++) {
+      var dist = Math.abs(((y + 0.5) % P) / P - 0.5) * P;          // distance from the line centre (device px)
+      for (var x = 0; x < W; x++) {
+        var i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        var lum = Math.min(1, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * s.gain), hw, op;
+        if (s.mode === 'tiers') {
+          var k = lum < s.tierCuts[0] ? 0 : lum < s.tierCuts[1] ? 1 : 2;
+          hw = s.tiers[k][1] / 6 * P / 2; op = s.tiers[k][0];
+        } else {
+          hw = (s.floor + (1 - s.floor) * Math.pow(lum, s.curve)) * P * 0.48;
+          op = s.opMin + (1 - s.opMin) * lum;
+        }
+        var cov = Math.max(0, Math.min(1, hw - dist + 0.5)) * op;
+        var m = Math.max(r, g, b, 1);
+        var ir = ink[0] * (1 - t) + (r / m * 255) * t, ig = ink[1] * (1 - t) + (g / m * 255) * t, ib = ink[2] * (1 - t) + (b / m * 255) * t;
+        o[i] = gr[0] + (ir - gr[0]) * cov; o[i + 1] = gr[1] + (ig - gr[1]) * cov; o[i + 2] = gr[2] + (ib - gr[2]) * cov;
+        o[i + 3] = 255;
+      }
+    }
+    return o;
+  }
+
+  // An inline <svg> as a bitmap covering exactly its on-screen box (handles preserveAspectRatio meet + overflow).
+  function snapshotSvg(svg, cb) {
+    var r = svg.getBoundingClientRect(), dpr = Math.min(2, root.devicePixelRatio || 1);
+    var W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+    var c = svg.cloneNode(true), vb = svg.viewBox && svg.viewBox.baseVal;
+    if (vb && vb.width) {
+      var par = (svg.getAttribute('preserveAspectRatio') || 'xMidYMid meet');
+      var slice = /slice/.test(par), s = (slice ? Math.max : Math.min)(r.width / vb.width, r.height / vb.height);
+      var vw = r.width / s, vh = r.height / s;
+      var x0 = /xMin/.test(par) ? vb.x : /xMax/.test(par) ? vb.x + vb.width - vw : vb.x + (vb.width - vw) / 2;
+      var y0 = /YMin/.test(par) ? vb.y : /YMax/.test(par) ? vb.y + vb.height - vh : vb.y + (vb.height - vh) / 2;
+      c.setAttribute('viewBox', x0 + ' ' + y0 + ' ' + vw + ' ' + vh);
+      c.setAttribute('preserveAspectRatio', 'none');
+    }
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    c.setAttribute('width', W); c.setAttribute('height', H); c.removeAttribute('class'); c.removeAttribute('style');
+    var url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }));
+    var img = new Image();
+    img.onload = function () {
+      var t = document.createElement('canvas'); t.width = W; t.height = H;
+      var x = t.getContext('2d'); x.drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
+      cb({ W: W, H: H, dpr: dpr, rect: r, data: x.getImageData(0, 0, W, H).data });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); console.warn('engrave: SVG snapshot failed'); };
+    img.src = url;
+  }
+
+  // Lays an engraved canvas over an inline SVG scene inside `wrap` (position: relative). Re-renders on resize.
+  function attach(svg, wrap, settings) {
+    var st = merge(DEFAULTS, settings), src = null, busy = false, again = false;
+    var cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;display:block';
+    wrap.appendChild(cv);
+    function draw() {
+      if (!src) return;
+      if (st.mode === 'off') { cv.style.display = 'none'; svg.style.visibility = ''; return; }
+      cv.style.display = 'block'; svg.style.visibility = 'hidden';
+      cv.width = src.W; cv.height = src.H;
+      var g = cv.getContext('2d'), img = g.createImageData(src.W, src.H);
+      img.data.set(process(src.data, src.W, src.H, st, src.dpr)); g.putImageData(img, 0, 0);
+    }
+    function refresh() {
+      if (busy) { again = true; return; }
+      busy = true;
+      var vis = svg.style.visibility; svg.style.visibility = '';
+      snapshotSvg(svg, function (s) {
+        svg.style.visibility = vis;
+        var wr = wrap.getBoundingClientRect();
+        cv.style.left = (s.rect.left - wr.left) + 'px'; cv.style.top = (s.rect.top - wr.top) + 'px';
+        cv.style.width = s.rect.width + 'px'; cv.style.height = s.rect.height + 'px';
+        src = s; draw(); busy = false; if (again) { again = false; refresh(); }
+      });
+    }
+    var rt; new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(refresh, 150); }).observe(wrap);
+    return { settings: st, refresh: refresh, set: function (p) { for (var k in p) st[k] = p[k]; draw(); } };
+  }
+
+  // Tuning panel: preset picker, mode, sliders, Copy settings for Claude. Folded on phones.
+  function panel(ctl, presets) {
+    var st = ctl.settings, el = document.createElement('div');
+    el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Engraving controls');
+    el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(11,9,8,.94);border:1px solid #3a322c;' +
+      'color:#d8d0c0;font:12px/1.3 "Segoe UI",Arial,sans-serif;padding:10px 12px;display:grid;gap:7px;min-width:230px';
+    var opts = Object.keys(presets || {}).map(function (n) { return '<option>' + n + '</option>'; }).join('');
+    el.innerHTML =
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Engraving</b>' +
+      '<button data-x="hide">Hide</button></div>' +
+      '<div data-body style="display:grid;gap:7px">' +
+      (opts ? '<label>Preset <select data-x="preset"><option value="">(custom)</option>' + opts + '</select></label>' : '') +
+      '<div style="display:flex;gap:6px"><button data-m="smooth">Engraved</button><button data-m="tiers">Mockup 3-step</button>' +
+      '<button data-m="off">Original</button></div>' +
+      '<label>Line spacing <span data-v="pitch"></span> px<input type="range" data-k="pitch" min="2" max="12" step="1"></label>' +
+      '<label>Colour kept <span data-v="tint"></span><input type="range" data-k="tint" min="0" max="1" step="0.05"></label>' +
+      '<label>Brightness <span data-v="gain"></span>x<input type="range" data-k="gain" min="0.6" max="4" step="0.1"></label>' +
+      '<button data-x="copy">Copy settings for Claude</button></div>';
+    [].forEach.call(el.querySelectorAll('button'), function (b) {
+      b.style.cssText = 'background:#1b1715;color:#d8d0c0;border:1px solid #4a4038;padding:5px 8px;font:inherit;cursor:pointer;min-height:30px';
+    });
+    function sync() {
+      [].forEach.call(el.querySelectorAll('[data-k]'), function (i) { i.value = st[i.dataset.k]; });
+      [].forEach.call(el.querySelectorAll('[data-v]'), function (s) { s.textContent = st[s.dataset.v]; });
+      [].forEach.call(el.querySelectorAll('[data-m]'), function (b) {
+        var on = b.dataset.m === st.mode; b.setAttribute('aria-pressed', on);
+        b.style.background = on ? '#ece7dc' : '#1b1715'; b.style.color = on ? '#13100e' : '#d8d0c0';
+      });
+    }
+    el.addEventListener('input', function (e) {
+      var k = e.target.dataset.k;
+      if (k) { var p = {}; p[k] = Number(e.target.value); ctl.set(p); sync(); }
+      if (e.target.dataset.x === 'preset' && presets[e.target.value]) { ctl.set(merge(DEFAULTS, presets[e.target.value])); sync(); }
+    });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.m) { ctl.set({ mode: b.dataset.m }); sync(); }
+      if (b.dataset.x === 'hide') {
+        var body = el.querySelector('[data-body]'), open = body.style.display === 'none';
+        body.style.display = open ? 'grid' : 'none'; b.textContent = open ? 'Hide' : 'Show';
+      }
+      if (b.dataset.x === 'copy') {
+        var keep = ['mode', 'pitch', 'tint', 'gain', 'curve', 'floor', 'opMin', 'ink', 'ground'], out = {};
+        keep.forEach(function (k) { out[k] = st[k]; });
+        var line = 'engrave preset ' + JSON.stringify(out);
+        (navigator.clipboard ? navigator.clipboard.writeText(line) : Promise.reject()).then(
+          function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy settings for Claude'; }, 1500); },
+          function () { prompt('Copy this line for Claude:', line); });
+      }
+    });
+    document.body.appendChild(el); sync();
+    if (root.innerWidth < 600) el.querySelector('[data-x="hide"]').click();
+    return el;
+  }
+
+  root.Engrave = { DEFAULTS: DEFAULTS, process: process, snapshotSvg: snapshotSvg, attach: attach, panel: panel, merge: merge };
+})(window);
+
+</script>
+<script>
+/* Dither Lab engraving: preset "terrace-fine" (add ?tune to the address for the panel) */
+(function () {
+  var svg = document.querySelector("svg.art-full"); if (!svg || !window.Engrave) return;
+  var wrap = svg.parentElement;
+  if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+  var presets = {"terrace-fine": {"mode": "smooth", "pitch": 2, "tint": 0, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "Rob, 2026-11-29: 'these settings look SOOOO good' - the finest lines, 2 px apart, no colour"}, "terrace-night": {"mode": "smooth", "pitch": 3, "tint": 0, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "Rob's favourite, 2026-11-29: fine 3 px cream lines, no colour, on the night terrace (measured from his screenshot)"}, "terrace-warm": {"mode": "smooth", "pitch": 6, "tint": 0.35, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "first test default: coarser lines, candle stays warm and sea cool"}, "m1-mockup": {"mode": "tiers", "pitch": 6, "tint": 0, "gain": 1.6, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "the M1 Nocturne Arch mockup's own 3 line weights"}};
+  var ctl = Engrave.attach(svg, wrap, presets["terrace-fine"]);
+  if (/[?&]tune\b/.test(location.search)) Engrave.panel(ctl, presets);
+})();
+</script>
+</body>
+</html>

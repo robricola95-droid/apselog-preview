@@ -7,6 +7,7 @@
 - `assets\tumblr-cube\` - the cube's six blurred blog snapshots
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
 - `versions\` - older design versions for comparing on a phone (v5b, v7, v8b); open /versions/
+- `_old` - earlier copies of index.html
 
 ## How to use / open it
 Open https://robricola95-droid.github.io/apselog-preview/ on any phone or computer. To update it, ask Claude to copy the newest design here and push.

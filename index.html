@@ -845,13 +845,49 @@ html,body{margin:0;padding:0;min-height:100%;background:#12100f;color:#e8e1d0;fo
 
 </script>
 <script>
+/* phone fit: on a portrait phone-width page the picture is re-framed by the screen HEIGHT, so every phone
+   shows plenty of starry sky above the fan, the whole arch + sea, and only as much floor as the icon strip
+   needs. Uniform scale only (the viewBox always has the same aspect as the svg box). Wider pages keep the
+   original viewBox, so desktop and tablet are untouched. Registered BEFORE Engrave.attach, so its
+   ResizeObserver runs first and the engraving snapshot already sees the new viewBox. */
+(function () {
+  var svg = document.querySelector('svg.art-full'); if (!svg) return;
+  var wrap = svg.parentElement, foot = document.querySelector('.foot');
+  var ORIG = svg.getAttribute('viewBox') || '0 0 1200 1000';
+  var SKY = 0.34, SKY_MIN = 0.20;      // share of the screen height above the fan top (y=60): wanted / least allowed
+  function fit() {
+    var W = wrap.clientWidth, H = wrap.clientHeight, vb = ORIG;
+    var Wb = svg.getBoundingClientRect().width;               // CSS box: 184% of the page (or 720 in the phone frame)
+    if (W > 0 && W <= 600 && H > W && Wb > 0) {
+      var s0 = Wb / 1200;                                     // px per scene unit: arch keeps a fixed share of the width
+      var footPx = foot ? foot.offsetHeight : 130;
+      var minFloor = footPx + 20, maxFloor = 412 * s0;        // floor strip below y=588, in px
+      var floorPx = Math.min(maxFloor, Math.max(minFloor, H - 528 * s0 - SKY * H));
+      var s = s0;
+      if (H - 528 * s0 - floorPx < SKY_MIN * H) s = Math.max(0.3, Math.min(s0, ((1 - SKY_MIN) * H - floorPx) / 528));
+      var vw = Wb / s, vh = H / s, yb = 588 + floorPx / s;    // bottom edge of the view, in scene units
+      vb = (600 - vw / 2).toFixed(1) + ' ' + (yb - vh).toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1);
+    }
+    if (svg.getAttribute('viewBox') === vb) return false;
+    svg.setAttribute('viewBox', vb); return true;
+  }
+  fit();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { fit(); }).observe(wrap);   // registered before the engraving's observer
+    if (foot) new ResizeObserver(function () {                  // footer height changed without the page resizing
+      if (fit() && window.apselogEngrave) window.apselogEngrave.refresh();
+    }).observe(foot);
+  }
+})();
+</script>
+<script>
 /* Dither Lab engraving: preset "terrace-fine" (add ?tune to the address for the panel) */
 (function () {
   var svg = document.querySelector("svg.art-full"); if (!svg || !window.Engrave) return;
   var wrap = svg.parentElement;
   if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
   var presets = {"terrace-fine": {"mode": "smooth", "pitch": 2, "tint": 0, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "Rob, 2026-11-29: 'these settings look SOOOO good' - the finest lines, 2 px apart, no colour"}, "terrace-night": {"mode": "smooth", "pitch": 3, "tint": 0, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "Rob's favourite, 2026-11-29: fine 3 px cream lines, no colour, on the night terrace (measured from his screenshot)"}, "terrace-warm": {"mode": "smooth", "pitch": 6, "tint": 0.35, "gain": 2.4, "curve": 1.25, "floor": 0.08, "opMin": 0.22, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "first test default: coarser lines, candle stays warm and sea cool"}, "m1-mockup": {"mode": "tiers", "pitch": 6, "tint": 0, "gain": 1.6, "ink": [230, 222, 201], "ground": [21, 17, 15], "_why": "the M1 Nocturne Arch mockup's own 3 line weights"}};
-  var ctl = Engrave.attach(svg, wrap, presets["terrace-fine"]);
+  var ctl = Engrave.attach(svg, wrap, presets["terrace-fine"]); window.apselogEngrave = ctl;
   if (/[?&]tune\b/.test(location.search)) Engrave.panel(ctl, presets);
 })();
 </script>

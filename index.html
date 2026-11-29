@@ -10110,7 +10110,7 @@ ATABEwEiASgBEgEmATUBMwElAS8B
             '  vec3 n = normalize(vN);',
             '  if (!gl_FrontFacing) n = -n;',
             '  float lam = max(dot(n, uLight), 0.0);',
-            '  float shade = 0.45 + 0.8 * lam;',
+            '  float shade = 0.94 + 0.10 * lam;',   /* unlit like the studio's flat_unlit PS1 render */
             '  gl_FragColor = vec4(c.rgb * shade * c.a, c.a);',
             '}'].join('\n');
   function program() {

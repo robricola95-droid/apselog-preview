@@ -166,6 +166,23 @@ html[data-v29-look] .foot{background:linear-gradient(to top,rgba(8,6,5,var(--foo
 #v29-hud button{min-height:32px;min-width:32px;padding:0 8px;background:#1c1815;color:#e8e1d0;border:1px solid #4a4038;font:inherit;cursor:pointer}
 #v29-hud button:focus-visible{outline:2px solid #e56b6b;outline-offset:1px}
 </style>
+<style id="v24-slush">
+.slush-icon{position:relative;touch-action:none;cursor:grab}.slush-icon.tc-drag{cursor:grabbing}
+.slush-glb{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:none;filter:brightness(1.5) contrast(1.05) drop-shadow(0 0 1px rgba(236,232,223,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.slush-glb canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.slush-on .slush-glb{display:block}.slush-on .slush-fallback{display:none}
+</style>
+<style id="v16-camera">
+.cam-icon{position:relative;touch-action:none;cursor:grab}.cam-icon.tc-drag{cursor:grabbing}
+.cam-glb{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:none;filter:brightness(1.5) contrast(1.05) drop-shadow(0 0 1px rgba(236,232,223,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.cam-glb canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.cam-on .cam-glb{display:block}.cam-on .cam-moon{display:none}
+
+/* v17: no text under the icons (kept for screen readers), icons a little lower */
+.nav .label,.foot-meta{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+.nav a{gap:0}
+.foot{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))!important}
+</style>
 </head>
 <body>
 <main class="canvas">
@@ -8015,23 +8032,6 @@ else window.SunCalc = SunCalc;
   setup().then(function () { draw(); sync(); }, function () { /* no WebGL or no model: the static sprite frame stays */ });
 })();
 </script>
-<style id="v24-slush">
-.slush-icon{position:relative;touch-action:none;cursor:grab}.slush-icon.tc-drag{cursor:grabbing}
-.slush-glb{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:none;filter:brightness(1.5) contrast(1.05) drop-shadow(0 0 1px rgba(236,232,223,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.55))}
-.slush-glb canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.slush-on .slush-glb{display:block}.slush-on .slush-fallback{display:none}
-</style>
-<style id="v16-camera">
-.cam-icon{position:relative;touch-action:none;cursor:grab}.cam-icon.tc-drag{cursor:grabbing}
-.cam-glb{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:none;filter:brightness(1.5) contrast(1.05) drop-shadow(0 0 1px rgba(236,232,223,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.55))}
-.cam-glb canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.cam-on .cam-glb{display:block}.cam-on .cam-moon{display:none}
-
-/* v17: no text under the icons (kept for screen readers), icons a little lower */
-.nav .label,.foot-meta{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
-.nav a{gap:0}
-.foot{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))!important}
-</style>
 <script>
 (function () {   /* v16 camera: a second instance of the v14 burger renderer. The model (prop_mirrorless_camera v005,
    web_glb: one root, no helpers, KHR_materials_unlit, COLOR_0) is embedded as base64. Unlit = texture x vertex colour x

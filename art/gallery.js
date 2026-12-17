@@ -51,7 +51,7 @@
     a.setAttribute('aria-label', 'Picture ' + (i + 1));
     place(a, pos[i]);
     im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
-    im.onload = function () { im.classList.add('in'); };
+    im.onload = function () { im.classList.add('in'); measure(i, im); };
     a.appendChild(im);
     detail(i).then(function (it) {
       if (live[i] !== a) return;
@@ -60,6 +60,18 @@
     }, function () {});
     return a;
   }
+  function measure(i, im) {                                              // Tumblr did not say how big it is: now we know
+    var it = items[i]; if (it.w > 1 || !im.naturalWidth) return;
+    it.w = im.naturalWidth; it.h = im.naturalHeight;
+    var a = anchor(); layout(); back(a); queue(); if (i === cur) fit();
+  }
+  /* remember a place on the wall by picture, not by pixels, so it survives a reload, new posts and a resize */
+  function anchor() {
+    if (scrollY < 4) return null;
+    var top = scrollY, i = pos.findIndex(function (p) { return p.y + p.h > top; });
+    return i < 0 ? null : { k: items[i].k, off: top - pos[i].y };
+  }
+  function back(a) { var i = a ? byKey[a.k] : undefined; if (i !== undefined) scrollTo(0, pos[i].y + Math.min(a.off, pos[i].h)); }
   var raf = 0;
   function queue() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; render(); }); }
   function render() {
@@ -95,6 +107,7 @@
       if (cur !== i) return;
       cap.textContent = it.d[2];
       big.alt = it.d[2].split('\n')[0] || 'Untitled picture';
+      big.onload = function () { if (cur === i) measure(i, big); };
       quiet(big, abs(it.d[1]));
       [i + 1, i - 1].forEach(function (n) {                              // have the neighbours ready
         if (items[n]) detail(n).then(function (x) { if (cur === i) quiet(new Image(), abs(x.d[1])); }, function () {});
@@ -159,22 +172,39 @@
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', function () {
     if (wall.clientWidth !== width) {                                    // keep the same picture in view when the columns change
-      var top = scrollY, a = pos.findIndex(function (p) { return p.y + p.h > top; }), off = a < 0 ? 0 : top - pos[a].y;
-      layout();
-      if (top > 4 && a >= 0) scrollTo(0, pos[a].y + Math.min(off, pos[a].h));
+      var a = anchor(); layout(); back(a);
     }
     fit(); queue();
   });
 
-  var late = new Promise(function (ok) { setTimeout(function () { ok([]); }, 2500); });      // never hold the wall for the news
-  var news = get('../api/new').then(function (r) { return r.items || []; }).catch(function () { return []; });
-  Promise.all([get('data/index.json'), Promise.race([news, late])]).then(function (r) {
-    var have = {};
-    r[0].forEach(function (x) { have[x[0]] = 1; });
-    var nw = r[1].filter(function (x) { return !have[x[0]]; });
-    fresh = nw.length;
+  addEventListener('pagehide', function () {
+    try { if (pos.length) sessionStorage.setItem('apselog-at', JSON.stringify(anchor())); } catch (e) {}
+  });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  function saved() {                                                     // only for a reload or the Back button, not a fresh visit
+    var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!n || (n.type !== 'reload' && n.type !== 'back_forward')) return null;
+    try { return JSON.parse(sessionStorage.getItem('apselog-at')); } catch (e) { return null; }
+  }
+  function start(idx, nw) {                                              // (re)build the wall; keeps the place if there is one
+    var have = {}, a = items.length ? anchor() : saved();
+    idx.forEach(function (x) { have[x[0]] = 1; });
+    nw = nw.filter(function (x) { return !have[x[0]]; });
+    Object.keys(live).forEach(function (i) { live[i].remove(); });
+    items = []; byKey = {}; live = {}; chunks = {}; fresh = nw.length;
     add(nw.map(function (x) { return { k: x[0], w: x[1] || 1, h: x[2] || 1, d: x.slice(3) }; }));
-    add(r[0].map(function (x) { return { k: x[0], w: x[1], h: x[2] }; }));
-    layout(); render(); route();
+    add(idx.map(function (x) { return { k: x[0], w: x[1], h: x[2] }; }));
+    layout(); back(a); render(); route();
+  }
+  var news = get('../api/new').then(function (r) { return r.items || []; }).catch(function () { return []; });
+  var wait = new Promise(function (ok) { setTimeout(function () { ok(null); }, 2500); });    // never hold the wall for the news
+  Promise.all([get('data/index.json'), Promise.race([news, wait])]).then(function (r) {
+    start(r[0], r[1] || []);
+    if (!r[1]) news.then(function (nw) {                                 // the news came late: add it, but never under an open picture
+      if (!nw.length) return;
+      if (dlg.open) dlg.addEventListener('close', function () { setTimeout(function () { start(r[0], nw); }, 0); }, { once: true });
+      else start(r[0], nw);
+    });
   }).catch(function () { msg.innerHTML = 'The gallery could not load. <a href="">Try again</a>'; });
 })();

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art · apselog</title>
+<meta name="description" content="A wall of paintings, prints and pictures collected since 2011.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="canonical" href="https://apselog.com/art/">
+<meta property="og:title" content="Art · apselog">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://apselog.com/art/">
+<meta property="og:description" content="A wall of paintings, prints and pictures collected since 2011.">
+<meta property="og:image" content="https://apselog.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://64.media.tumblr.com">
+<script>
+/* day or night wall: what the terrace just showed, else this visitor's clock; ?wall=day or ?wall=night to test */
+(function () {
+  var l, q = /[?&]wall=(day|night)/.exec(location.search);
+  try { l = q ? q[1] : sessionStorage.getItem('apselog-wall'); } catch (e) {}
+  if (!l) { var h = new Date().getHours(); l = h >= 7 && h < 18 ? 'day' : 'night'; }
+  document.documentElement.setAttribute('data-wall', l);
+  if (l === 'night') document.querySelector('meta[name=theme-color]').content = '#0c0b0b';
+})();
+</script>
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<header><a class="wm" href="../" aria-label="apselog, back to the terrace">apselog</a></header>
+<main id="wall"><h1 class="sr">Art gallery</h1></main>
+<p id="msg" role="status"></p>
+<noscript><p class="ns">This gallery needs JavaScript. The same pictures are on <a href="https://r9bby.tumblr.com/">Tumblr</a>.</p></noscript>
+<dialog id="lb" aria-label="Picture">
+  <button id="prev" type="button" aria-label="Previous picture"></button>
+  <button id="next" type="button" aria-label="Next picture"></button>
+  <figure id="fig">
+    <img id="big" alt="">
+    <figcaption><p id="cap" aria-live="polite"></p><a id="src" target="_blank" rel="noopener">Tumblr<span class="sr"> post (opens in a new tab)</span></a></figcaption>
+  </figure>
+  <button id="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" fill="none"/></svg></button>
+</dialog>
+<script src="gallery.js" defer></script>
+</body>
+</html>

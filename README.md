@@ -1,16 +1,17 @@
 # apselog preview
 
-**What this is:** a public preview link for the apselog homepage candidate (the engraved night terrace, v8b, with the tumbling Tumblr cube), hosted free on GitHub Pages so it can be opened on a phone. Not the real site.
+**What this is:** a public preview link for apselog.com, hosted free on GitHub Pages so it can be opened on a phone. Not the real site, and hidden from search engines.
 
 ## What's inside
-- `index.html` - a copy of `Projects\apselog\design\ocean-terrace\apselog-master-v8b-no-table-moonpath.html` without the Desktop/Phone switch
-- `assets\tumblr-cube\` - the cube's six blurred blog snapshots
+- `index.html`, `art\`, `assets\` - a copy of the preview build in `Projects\apselog\site\` (v31: the terrace that follows your clock, plus the art gallery)
+- `versions\` - older design versions for comparing; open /versions/
+- `_old\` - earlier copies of index.html
 - `.nojekyll` - tells GitHub Pages to serve the files as they are
-- `versions\` - older design versions for comparing on a phone (v5b, v7, v8b); open /versions/
-- `_old` - earlier copies of index.html
 
 ## How to use / open it
-Open https://robricola95-droid.github.io/apselog-preview/ on any phone or computer. To update it, ask Claude to copy the newest design here and push.
+Open https://robricola95-droid.github.io/apselog-preview/ on any phone or computer. To see another time of day add `?time=12:00` (or 16:15, 17:00, 23:00) to the address.
+
+To update it: run `node build.mjs --preview` in `Projects\apselog\site`, copy everything in `dist-preview` here, commit and push (or ask Claude). To go back to v28d: copy `_old\index_v28d_before_v31.html` over `index.html`.
 
 ## Status
-Active. Last active: 2026-11-29
+Active. Last active: 2026-12-16

@@ -1,6 +1,9 @@
-/* The wall: 6px gaps, native proportions, no text on the grid. White by day, near-black by night, like the terrace. */
-:root{--wall:#fff;--ink:#111;--quiet:#6b6b6b;--hold:rgba(127,127,127,.12)}
-[data-wall=night]{--wall:#0c0b0b;--ink:#ece7dc;--quiet:#a29b90;color-scheme:dark}
+/* The wall: 6px gaps, native proportions, no text on the grid. Follows all 5 terrace looks (midday, golden, dusk, blue, night). */
+:root,[data-wall=day],[data-wall=midday]{--wall:#f6f4ef;--ink:#171513;--quiet:#645f57;--hold:rgba(100,92,82,.10);--wm-bg:rgba(246,244,239,.92);--wm-sh:0 1px 10px rgba(23,21,19,.08)}
+[data-wall=golden]{--wall:#f3ece0;--ink:#1f1914;--quiet:#6d5f52;--hold:rgba(120,96,76,.11);--wm-bg:rgba(243,236,224,.92);--wm-sh:0 1px 10px rgba(31,25,20,.09)}
+[data-wall=dusk]{--wall:#1e1814;--ink:#e9dfd0;--quiet:#a99c8c;--hold:rgba(230,214,190,.09);--wm-bg:rgba(30,24,20,.90);--wm-sh:0 1px 12px rgba(0,0,0,.35);color-scheme:dark}
+[data-wall=blue]{--wall:#131112;--ink:#e5ddd0;--quiet:#9d948a;--hold:rgba(220,210,196,.09);--wm-bg:rgba(19,17,18,.90);--wm-sh:0 1px 12px rgba(0,0,0,.42);color-scheme:dark}
+[data-wall=night]{--wall:#0c0b0b;--ink:#ece7dc;--quiet:#a29b90;--hold:rgba(220,212,198,.08);--wm-bg:rgba(12,11,11,.90);--wm-sh:0 1px 12px rgba(0,0,0,.48);color-scheme:dark}
 *{box-sizing:border-box}
 html{background:var(--wall);overflow-y:scroll}
 html.viewing{overflow:hidden;scrollbar-gutter:stable}
@@ -8,7 +11,7 @@ body{margin:0;background:var(--wall);color:var(--ink);font:13px/1.5 "Segoe UI","
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 header{position:fixed;z-index:2;top:env(safe-area-inset-top,0);left:env(safe-area-inset-left,0)}
 /* same word, size and spacing as on the terrace */
-.wm{display:flex;align-items:center;min-height:56px;padding:0 18px;background:var(--wall);color:var(--ink);text-decoration:none;font-size:24px;font-weight:500;letter-spacing:.1em;line-height:1}
+.wm{display:flex;align-items:center;min-height:56px;padding:0 18px;background:var(--wm-bg);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:var(--wm-sh);color:var(--ink);text-decoration:none;font-size:24px;font-weight:500;letter-spacing:.1em;line-height:1}
 #wall{position:relative;margin:6px}
 .t{position:absolute;display:block;background:var(--hold);overflow:hidden}
 .t img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease}

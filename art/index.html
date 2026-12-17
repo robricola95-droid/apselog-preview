@@ -18,13 +18,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://64.media.tumblr.com">
 <script>
-/* day or night wall: what the terrace just showed, else this visitor's clock; ?wall=day or ?wall=night to test */
+/* 5-look wall: matches what the terrace just showed (midday/golden/dusk/blue/night), else solar altitude at the terrace; ?wall=... to test */
 (function () {
-  var l, q = /[?&]wall=(day|night)/.exec(location.search);
+  var l, q = /[?&]wall=(midday|golden|dusk|blue|night|day)\b/.exec(location.search);
   try { l = q ? q[1] : sessionStorage.getItem('apselog-wall'); } catch (e) {}
-  if (!l) { var h = new Date().getHours(); l = h >= 7 && h < 18 ? 'day' : 'night'; }
+  if (l === 'day') l = 'midday';
+  if (!/^(midday|golden|dusk|blue|night)$/.test(l || '')) {
+    var d = new Date(), r = Math.PI / 180, lat = 37.8 * r, lon = 20.9;
+    var wall = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+    var j = (wall - lon / 15 * 3600e3) / 864e5 - 10957.5;
+    var M = (357.5291 + 0.98560028 * j) * r;
+    var L = M + (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M)) * r + 102.9372 * r + Math.PI;
+    var dec = Math.asin(Math.sin(23.4397 * r) * Math.sin(L));
+    var ra = Math.atan2(Math.sin(L) * Math.cos(23.4397 * r), Math.cos(L));
+    var H = (280.16 + 360.9856235 * j + lon) * r - ra;
+    var alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / r;
+    l = alt >= 10 ? 'midday' : alt >= 0 ? 'golden' : alt >= -4 ? 'dusk' : alt >= -18 ? 'blue' : 'night';
+  }
   document.documentElement.setAttribute('data-wall', l);
-  if (l === 'night') document.querySelector('meta[name=theme-color]').content = '#0c0b0b';
+  var tc = { midday: '#f6f4ef', golden: '#f3ece0', dusk: '#1e1814', blue: '#131112', night: '#0c0b0b' }[l] || '#0c0b0b';
+  document.querySelector('meta[name=theme-color]').content = tc;
 })();
 </script>
 <link rel="stylesheet" href="gallery.css">

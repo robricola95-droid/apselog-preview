@@ -5426,8 +5426,7 @@ html[data-v29-look] .cam-glb,html[data-v29-look] .slush-glb{filter:brightness(1.
       rx += vx * f; ry += vy * f; rz += vz * f;
     }
     draw();
-    if (down) raf = requestAnimationFrame(tick);
-    else ctm = setTimeout(function () { ctm = 0; if (!document.hidden && !still.matches && cubeVis && !raf) raf = requestAnimationFrame(tick); }, 33);
+    raf = requestAnimationFrame(tick);   /* full frame rate: Rob wants the icons smooth and quick (2026-12-17) */
   }
   function syncCube() {
     if (!document.hidden && !still.matches && cubeVis) { if (!raf && !ctm) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -8000,8 +7999,7 @@ else window.SunCalc = SunCalc;
       spin(vx * f, vy * f, vz * f);
     }
     draw();
-    if (down) rafId = requestAnimationFrame(frame);
-    else frame._tm = setTimeout(function () { frame._tm = 0; if (running && !rafId) rafId = requestAnimationFrame(frame); }, 33);
+    rafId = requestAnimationFrame(frame);   /* full frame rate */
   }
   function sync() {
     var want = ready && visible && !document.hidden && !still.matches;
@@ -8322,8 +8320,7 @@ else window.SunCalc = SunCalc;
       spin(vx * f, vy * f, vz * f);
     }
     draw();
-    if (down) rafId = requestAnimationFrame(frame);
-    else frame._tm = setTimeout(function () { frame._tm = 0; if (running && !rafId) rafId = requestAnimationFrame(frame); }, 33);
+    rafId = requestAnimationFrame(frame);   /* full frame rate */
   }
   function sync() {
     var want = ready && visible && !document.hidden && !still.matches;
@@ -8633,8 +8630,7 @@ else window.SunCalc = SunCalc;
       spin(vx * f, vy * f, vz * f);
     }
     draw();
-    if (down) rafId = requestAnimationFrame(frame);
-    else frame._tm = setTimeout(function () { frame._tm = 0; if (running && !rafId) rafId = requestAnimationFrame(frame); }, 33);
+    rafId = requestAnimationFrame(frame);   /* full frame rate */
   }
   function sync() {
     var want = ready && visible && !document.hidden && !still.matches;

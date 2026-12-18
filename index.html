@@ -8702,6 +8702,58 @@ else window.SunCalc = SunCalc;
   var oc = document.createElement('canvas'); oc.className = 'v12o'; oc.setAttribute('aria-hidden', 'true'); oc.dataset.v12 = '1';
   var gl = document.createElement('div'); gl.className = 'v12g';
   var ec = null, band = null, k = 1, P = 3, pc = 1, R;
+  var bc = document.createElement('canvas'); bc.className = 'v12o'; bc.setAttribute('aria-hidden', 'true'); bc.dataset.v12 = '1';
+  var sea = null, bz = null, bzTok = 0;
+  function breeze(tok, er) {   /* cut the olive out of the engraving: plant layer + a clean background behind it */
+    var tree = document.getElementById('v13-plant-olive'); if (!tree || !window.Blob || !window.URL) return;
+    var r = tree.getBoundingClientRect(); if (!(r.width > 0)) return;
+    var pad = 4, x0 = Math.max(0, Math.floor((r.left - er.left - pad) * k)), y0 = Math.max(0, Math.floor((r.top - er.top - pad) * k));
+    var x1 = Math.min(ec.width, Math.ceil((r.right - er.left + pad) * k)), y1 = Math.min(ec.height, Math.ceil((r.bottom - er.top + pad) * k)), W = x1 - x0, H = y1 - y0;
+    if (!(W > 8 && H > 8)) return;
+    var par = tree.parentNode, S = par.getScreenCTM(); if (!S) return;
+    var m = [k * S.a, k * S.b, k * S.c, k * S.d, k * (S.e - er.left) - x0, k * (S.f - er.top) - y0].map(function (v) { return +v.toFixed(5); });
+    var body = tree.outerHTML, cp = par.getAttribute('clip-path'), mk = par.getAttribute('mask'), ids = {}, defs = '', re = /(?:url\(#|href="#)([^)"]+)/g, q;
+    var src = body + (cp || '') + (mk || ''), seen = 0;
+    while (seen < src.length) { re.lastIndex = seen; q = re.exec(src); if (!q) break; seen = re.lastIndex;
+      if (!ids[q[1]]) { ids[q[1]] = 1; var d = document.getElementById(q[1]); if (d) { defs += d.outerHTML; src += d.outerHTML; } } }
+    var svgs = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + '" height="' + H + '"><defs>' + defs + '</defs><g transform="matrix(' + m.join(' ') + ')"><g' +
+      (cp ? ' clip-path="' + cp + '"' : '') + (mk ? ' mask="' + mk + '"' : '') + '>' + body + '</g></g></svg>';
+    var url = URL.createObjectURL(new Blob([svgs], { type: 'image/svg+xml' })), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url); if (tok !== bzTok || !ec) return;
+      function cv() { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+      function grow(img0, rad) { var h = cv(), c = cv(), g = h.getContext('2d'), d; for (d = -rad; d <= rad; d++) g.drawImage(img0, d, 0); g = c.getContext('2d'); for (d = -rad; d <= rad; d++) g.drawImage(h, 0, d); return c; }   /* square grow, two cheap passes */
+      var A = Math.max(1, 1.6 * k), m0 = cv(); m0.getContext('2d').drawImage(img, 0, 0);   /* rasterise the SVG once */
+      var m1 = grow(m0, Math.max(1, Math.round(k))), m2 = grow(m0, Math.ceil(A + 2 * k));
+      var plant = cv(), pg = plant.getContext('2d'); pg.drawImage(ec, x0, y0, W, H, 0, 0, W, H); pg.globalCompositeOperation = 'destination-in'; pg.drawImage(m1, 0, 0);
+      var clean = cv(), cg = clean.getContext('2d', { willReadFrequently: true }); cg.drawImage(ec, x0, y0, W, H, 0, 0, W, H);
+      var px = cg.getImageData(0, 0, W, H), D = px.data, M = m2.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, bot = 0;
+      for (var y = 0; y < H; y++) { var x = 0;   /* fill each masked run from the row's own pixels, mirrored from both sides and blended */
+        while (x < W) { if (M[(y * W + x) * 4 + 3] < 8) { x++; continue; }
+          var a = x; while (x < W && M[(y * W + x) * 4 + 3] >= 8) x++; var b = x, n = b - a; bot = y;
+          for (var t = 0; t < n; t++) { var L = a - 1 - (t % Math.max(1, a)), Rr = b + ((n - 1 - t) % Math.max(1, W - b)), w = (t + 0.5) / n, o = (y * W + a + t) * 4;
+            var hasL = a > 0, hasR = b < W; if (!hasL && !hasR) continue; if (!hasL) w = 1; if (!hasR) w = 0;
+            for (var ch = 0; ch < 4; ch++) D[o + ch] = Math.round((hasL ? D[(y * W + L) * 4 + ch] : 0) * (1 - w) + (hasR ? D[(y * W + Rr) * 4 + ch] : 0) * w); } } }
+      cg.putImageData(px, 0, 0);
+      var top = 0; for (var yy = 0; yy < H && !top; yy++) for (var xx = 0; xx < W; xx += 2) if (M[(yy * W + xx) * 4 + 3] >= 8) { top = yy || 1; break; }
+      if (band) { sea = document.createElement('canvas'); sea.width = band.w; sea.height = band.h; var sg = sea.getContext('2d');
+        sg.drawImage(ec, band.sx, band.sy, band.w, band.h, 0, 0, band.w, band.h); sg.drawImage(clean, x0 - band.sx, y0 - band.sy); }
+      bc.width = W; bc.height = H; bc.style.cssText = 'left:' + (er.left - wrap.getBoundingClientRect().left + x0 / k) + 'px;top:' + (er.top - wrap.getBoundingClientRect().top + y0 / k) + 'px;width:' + (W / k) + 'px;height:' + (H / k) + 'px';
+      /* the pot stays put: sway grows from the top of the pot (60% down the plant) to the crown */
+      bz = { x0: x0, y0: y0, W: W, H: H, A: A, plant: plant, clean: clean, top: top, foot: top + (bot - top) * 0.6 };
+      draw0();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+  function sway(sec, y) { if (!bz || y >= bz.foot) return 0; var h = Math.pow((bz.foot - y) / Math.max(1, bz.foot - bz.top), 1.4);
+    return bz.A * h * (0.62 * Math.sin(sec * 1.19) + 0.26 * Math.sin(sec * 2.71 + 0.9) + 0.12 * Math.sin(sec * 5.3 + y * 0.045)); }
+  function drawBreeze(sec) { if (!bz) return; var g = bc.getContext('2d'); g.clearRect(0, 0, bz.W, bz.H);
+    var b0 = band ? band.sy - bz.y0 : 0, b1 = band ? b0 + band.h : 0;   /* rows inside the shimmer band show the (clean) shimmer below */
+    if (b0 > 0) g.drawImage(bz.clean, 0, 0, bz.W, Math.min(b0, bz.H), 0, 0, bz.W, Math.min(b0, bz.H));
+    if (b1 < bz.H) g.drawImage(bz.clean, 0, Math.max(0, b1), bz.W, bz.H - Math.max(0, b1), 0, Math.max(0, b1), bz.W, bz.H - Math.max(0, b1));
+    for (var y = 0; y < bz.H; y += P) { var h = Math.min(P, bz.H - y); g.drawImage(bz.plant, 0, y, bz.W, h, sway(sec, y + h / 2), y, bz.W, h); } }
+  function draw0() { drawBreeze(reduce ? 0 : performance.now() / 1000); }
   function rnd(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function s2w(x, y) { var m = svg.getScreenCTM(), w = wrap.getBoundingClientRect(); return [m.a * x + m.e - w.left, m.d * y + m.f - w.top]; }
   function engraved() { return [].filter.call(wrap.querySelectorAll('canvas[aria-hidden]'), function (c) { return !c.dataset.v12; })[0]; }
@@ -8710,13 +8762,13 @@ else window.SunCalc = SunCalc;
     for (var v in vars) e.style.setProperty(v, vars[v]); gl.appendChild(e); return e; }
   function layout() {
     ec = engraved(); if (!ec || !ec.width) return;
-    if (!oc.parentNode) { wrap.appendChild(oc); wrap.appendChild(gl); }
+    if (!oc.parentNode) { wrap.appendChild(oc); wrap.appendChild(bc); wrap.appendChild(gl); }
     var ctl = window.apselogEngrave, er = ec.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
     k = ec.width / er.width; P = (ctl && ctl.grid && ctl.grid.P) || Math.max(2, Math.round(1 * k)); pc = P / k;  // fallback = fine-dark pitch 1 css @3x
     var ox = er.left - wr.left, oy = er.top - wr.top, a = s2w(392, 300), b = s2w(808, 365);
     var sx = Math.round((a[0] - ox) * k), sy = Math.floor((a[1] - oy) * k / P) * P;
     band = { sx: sx, sy: sy, w: Math.round((b[0] - a[0]) * k), h: Math.floor((b[1] - a[1]) * k / P) * P };
-    oc.width = band.w; oc.height = band.h;
+    oc.width = band.w; oc.height = band.h; sea = null; bz = null; bc.width = 0; breeze(++bzTok, er);
     oc.style.cssText = 'left:' + (ox + sx / k) + 'px;top:' + (oy + sy / k) + 'px;width:' + (band.w / k) + 'px;height:' + (band.h / k) + 'px';
     gl.textContent = ''; gl.style.width = wr.width + 'px'; gl.style.height = wr.height + 'px'; R = rnd(12345);
     function snapY(y) { return oy + Math.round((y - oy) / pc) * pc; }
@@ -8752,16 +8804,17 @@ else window.SunCalc = SunCalc;
   function frame(t) { if (!ec || !band || !(band.h > 0) || !isFinite(band.h) || !(band.w > 0) || !isFinite(band.w)) return; var g = oc.getContext('2d'), rows = band.h / P, sec = t / 1000;
     for (var r = 0; r < rows; r++) { var yy = r / rows, amp = (0.35 + 2.2 * yy) * k * sm(0, 0.12, yy) * sm(1, 0.88, yy);
       var off = Math.round(amp * (Math.sin(sec * 0.8 + r * 0.55) + 0.5 * Math.sin(sec * 1.7 - r * 0.23)));
-      g.drawImage(ec, band.sx - off, band.sy + r * P, band.w, P, 0, r * P, band.w, P); } }
-  var last = 0, raf = 0, ltm = 0;
-  function loop(t) { raf = 0; if (document.hidden || reduce) return; last = t; frame(t); ltm = setTimeout(function () { ltm = 0; if (!document.hidden && !reduce && !raf) raf = requestAnimationFrame(loop); }, 50); }
-  function syncLoop() { reduce = reduceMQ.matches; if (!document.hidden && !reduce) { if (!raf && !ltm) raf = requestAnimationFrame(loop); } else { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (ltm) { clearTimeout(ltm); ltm = 0; } } }
+      if (sea) g.drawImage(sea, -off, r * P, band.w, P, 0, r * P, band.w, P); else g.drawImage(ec, band.sx - off, band.sy + r * P, band.w, P, 0, r * P, band.w, P); }
+    drawBreeze(sec); }
+  var last = 0, raf = 0;
+  function loop(t) { raf = 0; if (document.hidden || reduce) return; if (t - last > 48) { last = t; frame(t); } raf = requestAnimationFrame(loop); }
+  function syncLoop() { reduce = reduceMQ.matches; if (!document.hidden && !reduce) { if (!raf) raf = requestAnimationFrame(loop); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   document.addEventListener('visibilitychange', syncLoop);
   if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', syncLoop);
   var sig = '';
   function check() { if (document.hidden) return; var e = engraved(); if (!e || !e.width) return; var r = e.getBoundingClientRect();
     var vis = r.width > 0 && r.height > 0;   /* hidden engraving (colour layer): hide the overlays too, never divide by 0 */
-    oc.style.display = gl.style.display = vis ? '' : 'none'; if (!vis) return;
+    oc.style.display = bc.style.display = gl.style.display = vis ? '' : 'none'; if (!vis) return;
     var m = svg.getScreenCTM(), w = wrap.getBoundingClientRect();
     var s = [e.width, e.height, r.left, r.top, r.width, r.height, m.a, m.d, m.e, m.f, w.left, w.top].join(',');
     if (s !== sig) { sig = s; layout(); frame(reduce ? 0 : performance.now()); } }

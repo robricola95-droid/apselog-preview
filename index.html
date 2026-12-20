@@ -165,6 +165,27 @@ html[data-v29-look] .foot{background:linear-gradient(to top,rgba(8,6,5,var(--foo
 #v29-hud div{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 #v29-hud button{min-height:32px;min-width:32px;padding:0 8px;background:#1c1815;color:#e8e1d0;border:1px solid #4a4038;font:inherit;cursor:pointer}
 #v29-hud button:focus-visible{outline:2px solid #e56b6b;outline-offset:1px}
+/* v33 slow realistic lighthouse characters (CSS-only, compositor transform/opacity, gated by html[data-lh]) */
+html[data-lh] .v12g .lh-r.a,html[data-lh] .v12g .lh-r.b{display:none}
+html[data-lh] .v12g .lh-b{background:radial-gradient(closest-side,rgba(255,248,220,.98),rgba(255,238,184,.48) 32%,rgba(255,226,158,.16) 62%,rgba(255,220,148,0))}
+/* Fl(2) W 15s (default): two ~0.4 s flashes 3 s apart, then ~11.5 s dark eclipse with faint ember */
+html[data-lh="fl2-15s"] .v12g .lh-b{animation:v33LhFl2 15s ease-in-out infinite}
+html[data-lh="fl2-15s"] .v12g .lh-w{animation:v33LhWatFl2 15s ease-in-out infinite}
+@keyframes v33LhFl2{0%,1.2%{opacity:.04;transform:scale(.42)}3.8%{opacity:1;transform:scale(1.65)}6.8%,20.8%{opacity:.04;transform:scale(.42)}23.8%{opacity:1;transform:scale(1.65)}27.2%,100%{opacity:.04;transform:scale(.42)}}
+@keyframes v33LhWatFl2{0%,1.2%{opacity:.05}3.8%{opacity:1}6.8%,20.8%{opacity:.05}23.8%{opacity:1}27.2%,100%{opacity:.05}}
+/* Fl W 10s: one ~0.5 s flash every 10 s, then dark */
+html[data-lh="fl-10s"] .v12g .lh-b{animation:v33LhFl1 10s ease-in-out infinite}
+html[data-lh="fl-10s"] .v12g .lh-w{animation:v33LhWatFl1 10s ease-in-out infinite}
+@keyframes v33LhFl1{0%,1.5%{opacity:.04;transform:scale(.42)}5%{opacity:1;transform:scale(1.68)}9.5%,100%{opacity:.04;transform:scale(.42)}}
+@keyframes v33LhWatFl1{0%,1.5%{opacity:.05}5%{opacity:1}9.5%,100%{opacity:.05}}
+/* Iso W 6s: soft 3 s swell on, 3 s off */
+html[data-lh="iso-6s"] .v12g .lh-b{animation:v33LhIso 6s ease-in-out infinite}
+html[data-lh="iso-6s"] .v12g .lh-w{animation:v33LhWatIso 6s ease-in-out infinite}
+@keyframes v33LhIso{0%,100%{opacity:.06;transform:scale(.5)}45%,55%{opacity:.92;transform:scale(1.42)}}
+@keyframes v33LhWatIso{0%,100%{opacity:.08}45%,55%{opacity:.92}}
+@media(prefers-reduced-motion:reduce){html[data-lh] .v12g .lh-b,html[data-lh] .v12g .lh-w{animation:none;opacity:.3;transform:scale(.82)}html[data-lh] .v12g .lh-r{display:none}}
+/* v33 following sea glade overlay (zero idle rAF, redrawn on sky ticks only) */
+.v33glade{position:absolute;pointer-events:none;z-index:1;display:block}
 </style>
 <style id="v24-slush">
 .slush-icon{position:relative;touch-action:none;cursor:grab}.slush-icon.tc-drag{cursor:grabbing}
@@ -374,7 +395,7 @@ html[data-v29-look] .cam-glb,html[data-v29-look] .slush-glb{filter:brightness(1.
 <rect x="-1600" y="-420" width="4400" height="714" fill="url(#g-hal)"/>
 <!-- v9: soft glow on the horizon (brighter by the moon) -->
 <rect x="-1600" y="272" width="4400" height="22" fill="url(#g-hz)"/>
-<rect x="448" y="264" width="600" height="30" fill="url(#g-hzm)"/>
+<rect x="-1600" y="264" width="4400" height="30" fill="url(#g-hzm)"/>
 </g>
 <g id="v29-sun" display="none"><defs><radialGradient id="v29-sun-halo" cx="748" cy="260" r="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb08a" stop-opacity=".55"/><stop offset=".14" stop-color="#ffb08a" stop-opacity=".42"/><stop offset=".45" stop-color="#ffb08a" stop-opacity=".19"/><stop offset="1" stop-color="#ffb08a" stop-opacity="0"/></radialGradient></defs><circle id="v29-sun-glow" cx="748" cy="260" r="90" fill="url(#v29-sun-halo)"/><circle id="v29-sun-disc" cx="748" cy="260" r="15" fill="#ffe8c8" fill-opacity="1"/></g>
 <rect x="-1600" y="294" width="4400" height="294" fill="url(#g-sea)"/>
@@ -6613,7 +6634,7 @@ return out;
 var T = { v: R.v, n: R.n, sig: R.sig, A: R.A, S: R.S.concat(colours(R.SC)), G: rowsOf(R.G), C: rowsOf(R.C), X: rowsOf(R.X, 1), D: rowsOf(R.D, 1),
 L: R.L.map(function (r) { return rowsOf(r, 1); }), K: { alt: R.K.alt, T: rowsOf(R.K.T), V: rowsOf(R.K.V) }, M: R.M, Y: R.Y };
 var A = T.A, S = T.S;
-var svg = null, els = null, arr = null, okChecked = false, okState = false, compiled = false, warned = false;
+var svg = null, els = null, arr = null, okChecked = false, okState = false, compiled = false, warned = false, moonTr, mtm = null;
 var ops = [], lampOps = [], kOps = [];
 var state = { art: 'night', am: false, lamps: [1, 1, 1, 1, 1, 1, 1, 1, 1], sky: null };
 var stats = { compileMs: 0, applyMs: 0, applies: 0, ops: 0, G: T.G.length, C: T.C.length, X: T.X.length, L: 0, K: T.K.T.length };
@@ -6833,7 +6854,7 @@ r = pw(moon, alt);
 return ['moon', r[0], r[1]];
 }
 function sunValues(Ys, alt, mode) {
-var g, p, q, b, ks, st, i, dr, dalts, c;
+var g, p, q, b, ks, st, i, dr, dalts, c, t, ds;
 if (mode === 'glare') { g = Ys.glare; return { hr: g.hr, dr: g.dr, dc: g.dc, dop: g.do, st: g.st }; }
 ks = [Ys.disc[0][1], Ys.disc[1][1]];
 b = kcol([Ys.disc[0][0], Ys.disc[1][0]], alt); p = ks[b[0]]; q = ks[b[1]];
@@ -6841,8 +6862,18 @@ st = [];
 for (i = 0; i < 4; i++) { st.push([lerp(p.st[i][0], q.st[i][0], b[2]), lerp(fmt(p.st[i][1]), fmt(q.st[i][1]), b[2])]); }
 dr = Ys.dr; dalts = dr.map(function (r) { return r[0]; });
 c = kcol(dalts, alt);
-return { hr: fmt(p.hr + (q.hr - p.hr) * b[2]), dr: fmt(dr[c[0]][1] + (dr[c[1]][1] - dr[c[0]][1]) * c[2]),
+ds = { hr: fmt(p.hr + (q.hr - p.hr) * b[2]), dr: fmt(dr[c[0]][1] + (dr[c[1]][1] - dr[c[0]][1]) * c[2]),
 dc: lerp(p.dc, q.dc, b[2]), dop: lerp(fmt(p.do), fmt(q.do), b[2]), st: st };
+if (mode === 'live' && alt > 6) {
+g = Ys.glare;
+if (alt >= 20) { return { hr: g.hr, dr: g.dr, dc: g.dc, dop: g.do, st: g.st }; }
+t = (alt - 6) / 14; t = t * t * (3 - 2 * t);
+var bst = [];
+for (i = 0; i < 4; i++) { bst.push([lerp(ds.st[i][0], g.st[i][0], t), lerp(ds.st[i][1], fmt(g.st[i][1]), t)]); }
+return { hr: lerp(ds.hr, fmt(g.hr), t), dr: lerp(ds.dr, fmt(g.dr), t),
+dc: lerp(ds.dc, g.dc, t), dop: lerp(ds.dop, fmt(g.do), t), st: bst };
+}
+return ds;
 }
 function setSky(s) {
 var M = T.M, Y = T.Y, ch = false, i, w;
@@ -6854,6 +6885,7 @@ var night = !s;
 if (night) { s = { alt: -30, am: false, sun: null, moon: { phase: 0.5, fraction: 1, waxing: false, op: 1 }, starOp: 1 }; }
 var alt = +s.alt, am = !!s.am, sun = s.sun || null, mo = s.moon || { fraction: 1, waxing: false, op: 1 };
 var f = mo.fraction === undefined ? 1 : mo.fraction;
+var mdx = +mo.dx || 0, mdy = +mo.dy || 0, mvis = mo.vis === undefined ? 1 : +mo.vis;
 var kb = kcol(T.K.alt, alt), sky16 = [], v;
 for (i = 0; i < kOps.length; i++) {
 v = lerp(kOps[i][2][kb[0]], kOps[i][2][kb[1]], kb[2]);
@@ -6865,15 +6897,20 @@ for (kk = 0; kk < 2; kk++) {
 key = keys[kk]; Yh = Y[key]; ge = kk === 0 ? M.gHzm : M.gHal;
 hm = hmode(Yh, alt); mode = hm[0]; colr = hm[1]; opk = hm[2];
 if (mode === 'sun') {
+if (s.sunGlow) { cx = s.sunGlow.x; cy = s.sunGlow.y; opk *= s.sunGlow.k; }
+else {
 if (am) { opk *= Y.am[key]; }
 if (sun) { cx = sun.x; cy = sun.y; } else if (am) { cx = Y.am.x; cy = Y.am.y; } else { cx = Y.x0; cy = Y.y0; }
+}
 if (key === 'hzm') { P(ge, 'gradientTransform', 'translate(' + fmt(cx) + ' 294) scale(300 30)'); }
 else { P(ge, 'cx', fmt(cx)); P(ge, 'cy', fmt(cy)); P(ge, 'r', Yh.r); }
 fac = opk;
 } else {
-if (key === 'hzm') { P(ge, 'gradientTransform', Yh.g); } else { P(ge, 'cx', Yh.cx); P(ge, 'cy', Yh.cy); P(ge, 'r', Yh.r); }
+var mfac = (Y.moon.hmin + Y.moon.hk * f) * mvis;
+if (key === 'hzm') { P(ge, 'gradientTransform', mdx ? 'translate(' + fmt(748 + mdx) + ' 294) scale(300 30)' : Yh.g); }
+else { P(ge, 'cx', mdx ? fmt(+Yh.cx + mdx) : Yh.cx); P(ge, 'cy', mdy ? fmt(+Yh.cy + mdy) : Yh.cy); P(ge, 'r', Yh.r); }   // the moon's glow follows the disc
 colr = Yh.c;
-fac = opk * (key === 'hal' ? (Y.moon.hmin + Y.moon.hk * f) : 1);
+fac = opk * (key === 'hal' ? mfac : (mo.live ? mfac : 1));
 }
 for (i = 0; i < Yh.o.length; i++) {
 P(ge + 1 + i, 'stop-color', colr);
@@ -6898,6 +6935,8 @@ P(d, 'cx', sx); P(d, 'cy', sy); P(d, 'r', fmt(parseFloat(sv_.dr))); P(d, 'fill',
 }
 var op = mo.op === undefined ? 1 : mo.op;
 P(M.moon, 'opacity', op >= 1 ? null : fmt(op));
+if (moonTr === undefined) { moonTr = arr[M.moon].getAttribute('transform'); mtm = /translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*\)/.exec(moonTr || ''); }
+P(M.moon, 'transform', mdx || mdy ? 'translate(' + fmt((mtm ? +mtm[1] : 0) + mdx) + ', ' + fmt((mtm ? +mtm[2] : 0) + mdy) + ')' : moonTr);
 var so = s.starOp === undefined ? 1 : s.starOp;
 P(M.stars, 'opacity', so >= 0.999 ? null : fmt(so));
 var Ym = Y.moon, sh = M.shadow;
@@ -7273,13 +7312,19 @@ else window.SunCalc = SunCalc;
    picks the look, and tells the look applier, the engraver and the CSS overlays what to show. At night it changes nothing. */
 (function () {
   'use strict';
-  var CFG = {"midday":"midday-engrave","moon":"full","bg":{"midday":"#4470a8","golden":"#6a4f9c","dusk":"#4b3d86","blue":"#272a5c"}};
+  var CFG = {"midday":"midday-engrave","moon":"real","moonMode":"honest","skyMode":"live","lighthouse":"fl2-15s","bg":{"midday":"#4470a8","golden":"#6a4f9c","dusk":"#4b3d86","blue":"#272a5c"}};
   var win = window, doc = document, SC = win.SunCalc;
   if (!SC || win.apselogTime) return;
 
   /* ---------------------------------------------------------------- constants (ORDER-ENGINE 4d) */
   var LAT = 37.8, LON = 20.9, F = 235, FOC = 640, HZ = 294, VX = 600, ALTK = 0.85;
   var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  /* v33 (moon): the moon can follow the real sky. SunCalc moon azimuth/altitude go through the same projection as the sun.
+     MOON0 = the moon's resting centre in the scene (group centre 748,176 + translate(-14,14)); the applier moves the group by (dx,dy) from there.
+     MOON_Q = quantum of a move in scene units (the night engraving is redrawn once per step, never per minute).
+     ARCH = the main arch opening seen from the sea side (centre, radius less a margin for the disc) - 'drift' keeps the moon inside it. */
+  var MOON0 = [734, 190], MOON_Q = 8, ARCH = { cx: 600, cy: 444, r: 262 }, DRIFT_D = 14, DRIFT_A = 14, DRIFT_T = 0.2, HONEST_D = 55;
+  var DRIFT_E = (1 - DRIFT_T) / (1 / DRIFT_D - DRIFT_T / 180);   // 'drift' easing: speed 1 at the arch centre, a slow creep (DRIFT_T of the range) over the rest of the sky
   var ORDER = ['midday', 'golden', 'dusk', 'blue', 'night'];
   var BOUNDS = [10, 0, -4, -18];               // between ORDER[i] and ORDER[i+1]
   var HYST = 0.3, JUMP = 3;
@@ -7316,7 +7361,7 @@ else window.SunCalc = SunCalc;
 
   /* ---------------------------------------------------------------- URL parameters (parsed once; bad values ignored with one warning) */
   var Q = (function () {
-    var out = { time: null, date: null, speed: null, look: null, moon: null, season: 'live', debug: false, noEngine: false }, bad = [];
+    var out = { time: null, date: null, speed: null, look: null, moon: null, moonmode: null, skymode: null, seed: null, lh: null, season: 'live', debug: false, noEngine: false }, bad = [];
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return out; }
     var v = q.get('time');
     if (v !== null) { var m = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(v); if (m) out.time = [+m[1], +m[2], +(m[3] || 0)]; else bad.push('time'); }
@@ -7330,6 +7375,17 @@ else window.SunCalc = SunCalc;
     if (v !== null) { if (ORDER.indexOf(v) >= 0) out.look = v; else bad.push('look'); }
     v = q.get('moon');
     if (v !== null) { if (v === 'full' || v === 'new') out.moon = v; else if (/^(0(\.\d+)?|1(\.0+)?)$/.test(v)) out.moon = +v; else bad.push('moon'); }
+    v = q.get('moonmode');
+    if (v !== null) { if (v === 'fixed' || v === 'honest' || v === 'drift') out.moonmode = v; else bad.push('moonmode'); }
+    v = q.get('skymode');
+    if (v !== null) { if (v === 'legacy' || v === 'live') out.skymode = v; else bad.push('skymode'); }
+    v = q.get('seed');
+    if (v !== null && v.length > 0 && v.length <= 32) {
+      if (/^-?\d+$/.test(v)) out.seed = (+v) >>> 0;
+      else { var sh = 2166136261; for (var si = 0; si < v.length; si++) { sh ^= v.charCodeAt(si); sh = Math.imul(sh, 16777619); } out.seed = sh >>> 0; }
+    } else if (v !== null) bad.push('seed');
+    v = q.get('lh');
+    if (v !== null) { if (/^(legacy|fl2-15s|fl-10s|iso-6s)$/.test(v)) out.lh = v; else bad.push('lh'); }
     v = q.get('season');
     if (v !== null) { if (/^(live|peak|wi|sp|su|au)$/.test(v)) out.season = v; else bad.push('season'); }
     out.debug = q.has('debug');
@@ -7337,7 +7393,13 @@ else window.SunCalc = SunCalc;
     if (bad.length) { try { console.warn('apselog time: ignored bad URL value(s): ' + bad.join(', ')); } catch (e) { } }
     return out;
   })();
+  var skyMode = Q.skymode || (CFG.skyMode === 'live' ? 'live' : 'legacy');
+  var live = skyMode === 'live';
+  var lhMode = Q.lh || CFG.lighthouse || (live ? 'fl2-15s' : 'legacy');
   var moonMode = Q.moon !== null ? Q.moon : (CFG.moon === 'full' ? 'full' : null);   // null = real SunCalc phase
+  // where the moon sits: 'fixed' = the old resting place | 'honest' = its real place in the view, hidden while out of it | 'drift' = inside the arch whenever the real moon is up
+  var moonPlace = Q.moonmode || (CFG.moonMode === 'drift' || CFG.moonMode === 'honest' ? CFG.moonMode : (live ? 'honest' : 'fixed'));
+  var moonQ = live ? 4 : MOON_Q;
 
   /* ---------------------------------------------------------------- the clock: viewer's wall-clock fields = scene local time */
   var LON_MS = LON / 15 * 3600e3;
@@ -7394,39 +7456,145 @@ else window.SunCalc = SunCalc;
     }
     return r;
   }
-  function moonOf(inst, alt) {
-    var phase, frac, mi;
+  function tanh(x) { if (x > 20) return 1; if (x < -20) return -1; var e = Math.exp(2 * x); return (e - 1) / (e + 1); }
+  function qm(v) { return Math.round(v / moonQ) * moonQ; }
+  /* v33 seeded daily variation: deterministic per scene date (or ?seed=), C1-continuous across midnight via noon-anchored smoothstep */
+  function hash32(n) {
+    var h = (n ^ 0x9e3779b9) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function prng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var dpCache = {};
+  function dayParams(seedKey) {
+    if (dpCache[seedKey]) return dpCache[seedKey];
+    var sd = hash32(seedKey), r = prng(sd), rank = RANK.slice(), i, j, tmp;
+    for (i = rank.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); tmp = rank[i]; rank[i] = rank[j]; rank[j] = tmp; }
+    var p = {
+      seed: sd,
+      dF: (r() - 0.5) * 32,       // +-16 deg view heading shift (varies rise/set points across the arch)
+      dLat: (r() - 0.5) * 9,      // +-4.5 deg arc tilt
+      dMin: (r() - 0.5) * 36,     // +-18 min timing offset
+      mAz: (r() - 0.5) * 24,      // +-12 deg moon path azimuth shift
+      mAlt: (r() - 0.5) * 7,      // +-3.5 deg moon path altitude tilt
+      rank: rank
+    };
+    dpCache[seedKey] = p;
+    return p;
+  }
+  function dayVariation(wall, seedOverride) {
+    if (seedOverride !== null && seedOverride !== undefined) {
+      var fp = dayParams(seedOverride);
+      return { seed: seedOverride, dF: fp.dF, dLat: fp.dLat, dMin: fp.dMin, mAz: fp.mAz, mAlt: fp.mAlt, rank: fp.rank };
+    }
+    var df = wall / 86400000, d0 = Math.floor(df), u = df - 0.5, k0 = Math.floor(u), t = u - k0, w = t * t * (3 - 2 * t);
+    var a = dayParams(k0), b = dayParams(k0 + 1), cur = dayParams(d0);
+    return {
+      seed: cur.seed,
+      dF: lerp(a.dF, b.dF, w), dLat: lerp(a.dLat, b.dLat, w), dMin: lerp(a.dMin, b.dMin, w),
+      mAz: lerp(a.mAz, b.mAz, w), mAlt: lerp(a.mAlt, b.mAlt, w), rank: cur.rank
+    };
+  }
+  function projectBody(altDeg, azDeg, fEff) {
+    var d = ((azDeg - fEff + 540) % 360) - 180, far = Math.abs(d) >= 85;
+    if (far) return { d: d, far: true, x: (d < 0 ? -1 : 1) * 1e4, y: HZ };
+    var rad = d * D2R, x = VX + FOC * Math.tan(rad), y = HZ - FOC * Math.tan(ALTK * altDeg * D2R) / Math.max(0.25, Math.cos(rad));
+    return { d: d, far: false, x: x, y: y };
+  }
+  /* where the real moon is on the scene: { alt, az, x, y, vis, inView, dx, dy }; dx,dy = quantised move from MOON0; vis = 0..1 from the moon's own altitude */
+  function moonPlaceOf(inst, fEff, latEff, mAzOff, mAltOff) {
+    var mp = SC.getMoonPosition(inst, latEff || LAT, LON);
+    var a = mp.altitude * R2D + (mAltOff || 0), az = ((mp.azimuth * R2D + 180 + (mAzOff || 0)) % 360 + 360) % 360;
+    var fUse = fEff !== undefined ? fEff : F;
+    var d = ((az - fUse + 540) % 360) - 180, x, y, inView = true;
+    // brightness from the moon's altitude: sunk into the sea below -4.5 deg, a half-dim disc at the horizon, full from ~6 deg
+    var vis = q05(sstep(a, -4.5, -3.2) * (0.45 + 0.55 * sstep(a, -0.8, 6)));
+    if (moonPlace === 'drift') {
+      // real angular speed through the middle of the arch, easing to a crawl at its edges so the disc stays inside while the real moon is up
+      var de = DRIFT_D * ((1 - DRIFT_T) * tanh(d / DRIFT_E) + DRIFT_T * d / 180);
+      x = VX + FOC * Math.tan(de * D2R);
+      var hw = Math.max(0, HZ - (ARCH.cy - Math.sqrt(Math.max(0, ARCH.r * ARCH.r - (x - ARCH.cx) * (x - ARCH.cx)))));   // height of the arch window above the horizon at this x
+      y = a >= 0 ? HZ - hw * tanh(a / DRIFT_A) : HZ + FOC * Math.tan(ALTK * -a * D2R);
+    } else if (Math.abs(d) >= (live ? 58 : HONEST_D) || a <= -4.5) { inView = false; x = VX; y = HZ; }
+    else {
+      var pr = projectBody(a, az, fUse); x = pr.x; y = pr.y;
+      if (y < (live ? -220 : -190)) inView = false;                                // above the top of the picture
+    }
+    if (!inView) vis = 0;
+    return { alt: a, az: az, x: x, y: y, vis: vis, inView: inView, dx: inView ? qm(x - MOON0[0]) : 0, dy: inView ? qm(y - MOON0[1]) : 0 };
+  }
+  function moonOf(inst, alt, pl, useLive) {
+    var phase, frac, mi, realFrac;
     if (moonMode === 'full') { phase = 0.5; frac = 1; }
     else if (moonMode === 'new') { phase = 0; frac = 0; }
     else if (typeof moonMode === 'number') { phase = moonMode; frac = (1 - Math.cos(2 * Math.PI * phase)) / 2; }
     else { mi = SC.getMoonIllumination(inst); phase = mi.phase; frac = mi.fraction; }
-    frac = Math.max(0.06, Math.min(1, frac));                                 // CONTRACTS R2: always at least a thin crescent
-    return { phase: Math.round(phase * 1e4) / 1e4, fraction: Math.round(frac * 1e4) / 1e4, waxing: phase < 0.5, op: r2(sstep(alt, -2, -10)) };
+    realFrac = Math.max(0, Math.min(1, frac));
+    var phaseVis = 1;
+    if (useLive) {
+      // v33 honest new moon: under 3% lit -> truly absent (no forced crescent floor); smooth fade 3%..6%
+      if (realFrac < 0.03) { frac = 0; phaseVis = 0; }
+      else { frac = realFrac; phaseVis = sstep(realFrac, 0.03, 0.06); }
+    } else {
+      frac = Math.max(0.06, realFrac);                                 // CONTRACTS R2 (legacy): always at least a thin crescent
+    }
+    // pl = null: the moon keeps its resting place (moonmode fixed, or a pinned look as in the gallery). Otherwise op = the dimmer of "sun is down" and "moon is up".
+    var plVis = pl ? q05(pl.vis * phaseVis) : q05(phaseVis);
+    var sunOp = sstep(alt, -2, -10), op = pl ? Math.min(sunOp, plVis) : Math.min(sunOp, phaseVis);
+    var inView = pl ? (pl.inView && phaseVis > 0) : (phaseVis > 0);
+    return { phase: Math.round(phase * 1e4) / 1e4, fraction: Math.round(frac * 1e4) / 1e4, waxing: phase < 0.5, op: r2(op),
+      vis: plVis, dx: pl ? pl.dx : 0, dy: pl ? pl.dy : 0, inView: inView, live: !!useLive,
+      x: pl && inView ? r5(pl.x) : (inView ? MOON0[0] : null), y: pl && inView ? r5(pl.y) : (inView ? MOON0[1] : null),
+      alt: pl ? Math.round(pl.alt * 10) / 10 : null, az: pl ? Math.round(pl.az) : null, mode: pl ? moonPlace : 'fixed' };
   }
   function compute(inst, o) {
     o = o || {};
-    var f = o.force, alt, az, am, p;
-    if (f) { alt = f.alt; az = f.az; am = !!f.am; }
-    else { p = SC.getPosition(inst, LAT, LON); alt = p.altitude * R2D; az = p.azimuth * R2D + 180; am = p.azimuth < 0; }
-    az = ((az % 360) + 360) % 360;
-    var li = f && o.look ? ORDER.indexOf(o.look) : pickLook(alt, o.prev), look = ORDER[li];
-    // sun (scene units)
-    var d = ((az - F + 540) % 360) - 180, far = Math.abs(d) >= 85, px = far ? (d < 0 ? -1 : 1) * 1e4 : VX + FOC * Math.tan(d * D2R), sun = null;
-    // integrator (Fable): "am" means "morning AND the sun is behind the viewer" (|d| >= 85) everywhere: sun, sky delta and art delta.
-    // The literal "before solar noon" flag flipped the sky's am delta at 12:06 on the QA date; the geometric rule has no such jump.
-    am = am && far;
-    if (alt > -1 && !am) {
-      // v32 (Neon): midday sun glare sits calmly upper-right (x 790..920, agreeing with TEAM-BRIEF upper-right light & all plant/lamp rims, never clipped on tablet)
-      if (alt >= 10) sun = { mode: 'glare', x: r5(clamp(835 + (az - 180) * 0.9, 790, 920)), y: 48 };
-      else { var x = clamp(px, 724, 770);   /* integrator: tighter band so the disc stays over the baked glitter column (x 690..780) and inside the main arch */ sun = { mode: 'disc', x: r5(x), y: r5(HZ - FOC * Math.tan(ALTK * alt * D2R) / Math.cos(Math.atan((x - VX) / FOC))) }; }
+    var f = o.force, alt, az, am, p, sun = null, sunGlow = null, vp = null, rankUse = RANK;
+    var wall = inst.getTime() + LON_MS;
+    var useLive = live && !f;
+    if (useLive) {
+      vp = dayVariation(wall, Q.seed);
+      rankUse = vp.rank;
+      var instEff = new Date(inst.getTime() + vp.dMin * 60000), latEff = LAT + vp.dLat, fEff = F + vp.dF;
+      p = SC.getPosition(instEff, latEff, LON);
+      alt = p.altitude * R2D; az = ((p.azimuth * R2D + 180) % 360 + 360) % 360;
+      var pr = projectBody(alt, az, fEff);
+      am = pr.d < -58;
+      if (alt > -1.5 && Math.abs(pr.d) < 62 && pr.y > -240) {
+        sun = { mode: 'live', x: r5(pr.x), y: r5(pr.y) };
+      }
+      sunGlow = { x: r5(clamp(pr.x, 120, 1080)), y: r5(clamp(pr.y, -120, 294)), k: r2(clamp(1 - sstep(Math.abs(pr.d), 48, 88), 0.14, 1)) };
+      var moon = moonOf(instEff, alt, moonPlace === 'fixed' ? null : moonPlaceOf(instEff, fEff, latEff, vp.mAz, vp.mAlt), true);
+    } else {
+      if (f) { alt = f.alt; az = f.az; am = !!f.am; }
+      else { p = SC.getPosition(inst, LAT, LON); alt = p.altitude * R2D; az = p.azimuth * R2D + 180; am = p.azimuth < 0; }
+      az = ((az % 360) + 360) % 360;
+      // sun (scene units)
+      var d = ((az - F + 540) % 360) - 180, far = Math.abs(d) >= 85, px = far ? (d < 0 ? -1 : 1) * 1e4 : VX + FOC * Math.tan(d * D2R);
+      am = am && far;
+      if (alt > -1 && !am) {
+        // v32 (Neon): midday sun glare sits calmly upper-right (x 790..920, agreeing with TEAM-BRIEF upper-right light & all plant/lamp rims, never clipped on tablet)
+        if (alt >= 10) sun = { mode: 'glare', x: r5(clamp(835 + (az - 180) * 0.9, 790, 920)), y: 48 };
+        else { var x = clamp(px, 724, 770);   /* integrator: tighter band so the disc stays over the baked glitter column (x 690..780) and inside the main arch */ sun = { mode: 'disc', x: r5(x), y: r5(HZ - FOC * Math.tan(ALTK * alt * D2R) / Math.cos(Math.atan((x - VX) / FOC))) }; }
+      }
+      var moon = moonOf(inst, alt, f || moonPlace === 'fixed' ? null : moonPlaceOf(inst), false);
     }
-    var moon = moonOf(inst, alt);
+    var li = f && o.look ? ORDER.indexOf(o.look) : pickLook(alt, o.prev), look = ORDER[li];
     var starOp = q05(1 - sstep(alt, -14, -4)), lhOp = q05(clamp((-6 - alt) / 1.5, 0, 1)), glintOp = q05(1 - sstep(alt, -10, -4));
     // v30 (Opus B): each lamp brightens smoothly in rank order from alt +0.5 - 0.3 rank over 2.0 deg, so the nine lamps warm up
     // one after another through the whole dusk look (the last is full at -3.9, just before blue hour at -4); the art level is
     // quantised to eighths, so the engraving redraws at most once per clock tick.
     var lamps = [], eng = [], i;
-    for (i = 0; i < 9; i++) { var a = 0.5 - 0.3 * RANK[i], k = sstep(alt, a, a - 2.0); lamps.push(r2(k)); eng.push(Math.round(k * 8) / 8); }
+    for (i = 0; i < 9; i++) { var a = 0.5 - 0.3 * rankUse[i], k = sstep(alt, a, a - 2.0); lamps.push(r2(k)); eng.push(Math.round(k * 8) / 8); }
     // floor glow: a daylight base that rises as the sun sinks (never falls), with each lamp's own ignition on top
     var gb = alt >= 20 ? 0.20 : alt >= 10 ? lerp(0.36, 0.20, (alt - 10) / 10) : alt >= 5 ? lerp(0.46, 0.36, (alt - 5) / 5) : alt >= 0 ? lerp(0.62, 0.46, alt / 5) : 0.62;
     var kb = sstep(alt, -18, -4), tune = null;
@@ -7440,10 +7608,10 @@ else window.SunCalc = SunCalc;
       rt['--wm-ink'] = ch.ink; rt['--wm-shadow'] = ch.shadow; rt['--foot-a'] = ch.foot; rt['--scene-bg'] = CFG.bg[look];
       css = { scene: sc, root: rt };
     }
-    var skyState = { alt: alt, am: am, sun: sun, moon: { phase: moon.phase, fraction: moon.fraction, waxing: moon.waxing, op: moon.op }, starOp: starOp };
-    var wall = inst.getTime() + LON_MS;
+    var skyState = { alt: alt, am: am, sun: sun, sunGlow: sunGlow, moon: { phase: moon.phase, fraction: moon.fraction, waxing: moon.waxing, op: moon.op, vis: moon.vis, dx: moon.dx, dy: moon.dy, live: moon.live }, starOp: starOp };
     return { date: inst, day: dayText(wall), clock: clockText(wall), alt: alt, az: az, am: am, look: look, art: ART[look], preset: PRESET[look],
-      lamps: lamps, lampsEngraved: eng, starOp: starOp, lhOp: lhOp, glintOp: glintOp, moon: moon, sun: sun, sky: skyState, tune: tune, css: css,
+      lamps: lamps, lampsEngraved: eng, starOp: starOp, lhOp: lhOp, glintOp: glintOp, moon: moon, sun: sun, sunGlow: sunGlow, sky: skyState, tune: tune, css: css,
+      seed: vp ? vp.seed : null, skyMode: skyMode, lighthouse: lhMode,
       pinned: !!o.pinned, speed: clk.speed, paused: false, hidden: !!doc.hidden };
   }
 
@@ -7472,21 +7640,88 @@ else window.SunCalc = SunCalc;
     setVars(root, ROOT_VARS, css && css.root, 'r');
     if (css) { if (root.getAttribute('data-v29-look') !== st.look) root.setAttribute('data-v29-look', st.look); }
     else if (root.hasAttribute('data-v29-look')) root.removeAttribute('data-v29-look');
+    if (lhMode && lhMode !== 'legacy') { if (root.getAttribute('data-lh') !== lhMode) root.setAttribute('data-lh', lhMode); }
+    else if (root.hasAttribute('data-lh')) root.removeAttribute('data-lh');
   }
   function cssKey(st) { return st.css ? JSON.stringify(st.css) : ''; }
+
+  /* ---------------------------------------------------------------- v33 following sea glade (0 idle rAF: redraws on sky ticks / resize only) */
+  var gladeCv = null, gladeSvg = null;
+  function gladeDraw(st) {
+    if (!live || !wrap || !st) return;
+    if (!gladeSvg) gladeSvg = doc.querySelector('svg.art-full');
+    if (!gladeSvg) return;
+    var m = gladeSvg.getScreenCTM(); if (!m || !(m.a > 0)) return;
+    var wr = wrap.getBoundingClientRect(); if (!(wr.width > 0 && wr.height > 0)) return;
+    if (!gladeCv) {
+      gladeCv = doc.createElement('canvas'); gladeCv.className = 'v33glade'; gladeCv.setAttribute('aria-hidden', 'true'); gladeCv.dataset.v12 = '1';
+      wrap.appendChild(gladeCv);
+      if (win.ResizeObserver) new win.ResizeObserver(function () { if (S) gladeDraw(S); }).observe(wrap);
+    }
+    var x0 = m.a * 304 + m.e - wr.left, x1 = m.a * 896 + m.e - wr.left;
+    var y0 = m.d * 294 + m.f - wr.top, y1 = m.d * 372 + m.f - wr.top;
+    var cw = Math.max(1, Math.round(x1 - x0)), ch = Math.max(1, Math.round(y1 - y0));
+    var dpr = Math.min(2, win.devicePixelRatio || 1), W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+    if (gladeCv.width !== W || gladeCv.height !== H) { gladeCv.width = W; gladeCv.height = H; }
+    gladeCv.style.cssText = 'left:' + x0.toFixed(1) + 'px;top:' + y0.toFixed(1) + 'px;width:' + cw + 'px;height:' + ch + 'px';
+    var g = gladeCv.getContext('2d'); g.clearRect(0, 0, W, H);
+    // pick active body for sea reflection: sun when low/mid in front of arch, else moon when up & in view
+    var bx = null, col = null, str = 0;
+    if (st.sun && st.alt > -2 && st.alt < 34 && st.sun.x > 260 && st.sun.x < 940) {
+      bx = st.sun.x;
+      var low = sstep(st.alt, -2, 1.5) * (1 - 0.65 * sstep(st.alt, 9, 32));
+      col = st.alt < 8 ? '255,212,148' : '255,238,200';
+      str = 0.42 * low;
+    } else if (st.moon && st.moon.op > 0.05 && st.moon.inView && st.moon.x !== null && st.moon.x > 260 && st.moon.x < 940) {
+      bx = MOON0[0] + st.moon.dx;
+      col = '232,226,210';
+      // keep subtle near baked column (x=748) so night polish is preserved; stronger when moon moves across the sea
+      var away = sstep(Math.abs(bx - 748), 20, 90);
+      str = st.moon.op * (0.22 + 0.78 * st.moon.fraction) * (0.12 + 0.28 * away);
+    }
+    if (bx === null || str < 0.02) return;
+    var sx = function (u) { return (m.a * u + m.e - wr.left - x0) * dpr; };
+    var sy = function (v) { return (m.d * v + m.f - wr.top - y0) * dpr; };
+    g.save();
+    // clip to the main arch opening above the railing
+    g.beginPath();
+    g.arc(sx(600), sy(444), 286 * m.a * dpr, Math.PI, Math.PI * 2, false);
+    g.rect(sx(314), sy(294), (886 - 314) * m.a * dpr, (370 - 294) * m.d * dpr);
+    g.clip();
+    var E = engine(), P = Math.max(2, (E && E.grid && E.grid.P) ? E.grid.P * (dpr / (win.devicePixelRatio || 1)) : Math.round(2 * dpr));
+    var cx = sx(bx), rows = Math.floor(H / P), r, yy, hw, a, seed = ((Math.round(bx) * 2654435761) >>> 0) || 1;
+    for (r = 0; r < rows; r++) {
+      yy = (r + 0.5) / rows;
+      var env = sstep(yy, 0, 0.08) * (1 - sstep(yy, 0.72, 1));
+      if (env <= 0) continue;
+      hw = (14 + 58 * Math.pow(yy, 1.15)) * m.a * dpr;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      var jit = ((seed & 1023) / 1023 - 0.5) * hw * 0.45;
+      var w = hw * (0.45 + 0.55 * (((seed >>> 10) & 1023) / 1023));
+      a = str * env * (0.55 + 0.45 * (1 - yy));
+      var grad = g.createLinearGradient(cx + jit - w, 0, cx + jit + w, 0);
+      grad.addColorStop(0, 'rgba(' + col + ',0)');
+      grad.addColorStop(0.5, 'rgba(' + col + ',' + a.toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = grad;
+      g.fillRect(cx + jit - w, r * P, w * 2, Math.max(1, P * 0.55));
+    }
+    g.restore();
+  }
 
   /* ---------------------------------------------------------------- applying a state (API.md section 4) */
   var S = null, sent = null, sentSky = null, sentLook = null;
   function snapSent(st) {
-    sent = { alt: st.alt, sun: st.sun, starOp: st.starOp, moonOp: st.moon.op, phase: st.moon.phase, tune: tuneKey(st) };
+    sent = { alt: st.alt, sun: st.sun, sunGlow: st.sunGlow, starOp: st.starOp, moonOp: st.moon.op, phase: st.moon.phase, mvis: st.moon.vis, mdx: st.moon.dx, mdy: st.moon.dy, tune: tuneKey(st) };
     sentSky = st.sky;
   }
   function moonFull(st) { return st.moon.fraction >= 0.985; }
+  function moonRests(st) { return moonFull(st) && st.moon.dx === 0 && st.moon.dy === 0 && st.moon.vis === 1; }   // the night DOM already shows it right: nothing to write
   function lookCalls(next, prev, initial) {       // sequence step 1/2 of "page load" and "look boundary"
     var L = looks(); if (!L) return;
     if (next.look === 'night') {
       if (!initial) guard(function () { L.restoreNight(); });
-      if (!moonFull(next)) guard(function () { L.setSky(next.sky); });
+      if (!moonRests(next)) guard(function () { L.setSky(next.sky); });
     } else {
       guard(function () { L.apply(next.art, { am: next.am }); });
       guard(function () { L.setLampLevels(next.lampsEngraved); });
@@ -7510,13 +7745,15 @@ else window.SunCalc = SunCalc;
     var a = n.sun, b = s.sun;
     if (!a !== !b) return true;
     if (a && (a.mode !== b.mode || Math.abs(a.x - b.x) >= 1.5 || Math.abs(a.y - b.y) >= 1.5)) return true;
+    if (!a && n.sunGlow && s.sunGlow && (Math.abs(n.sunGlow.x - s.sunGlow.x) >= 12 || Math.abs(n.sunGlow.y - s.sunGlow.y) >= 12)) return true;
     if (n.starOp !== s.starOp || n.moon.op !== s.moonOp || Math.abs(n.moon.phase - s.phase) >= 0.01) return true;
+    if (n.moon.vis !== s.mvis || n.moon.dx !== s.mdx || n.moon.dy !== s.mdy) return true;
     return false;
   }
   function tuneKey(n) { return n.tune ? JSON.stringify(n.tune) : ''; }
   function tuneCopy(t) { var o = {}, k; for (k in t) o[k] = t[k].slice(); return o; }
 
-  function fire(st) { try { doc.dispatchEvent(new CustomEvent('apselog:time', { detail: st, bubbles: false })); } catch (e) { } hudUpdate(); }
+  function fire(st) { guard(function () { gladeDraw(st); }); try { doc.dispatchEvent(new CustomEvent('apselog:time', { detail: st, bubbles: false })); } catch (e) { } hudUpdate(); }
 
   function build(prev) {
     var inst = instantOf(clockWall());
@@ -7647,9 +7884,9 @@ else window.SunCalc = SunCalc;
     return compute(inst, o || {});
   };
   api.LOOKS = { order: ORDER, bounds: BOUNDS, hysteresis: HYST, preset: PRESET, art: ART, wipe: WIPE, rank: RANK, rep: REP, chrome: CHROME, bg: CFG.bg,
-    lat: LAT, lon: LON, heading: F, moonMode: moonMode, midday: CFG.midday };
+    lat: LAT, lon: LON, heading: F, moonMode: moonMode, moonPlace: moonPlace, moonRest: MOON0, moonStep: moonQ, midday: CFG.midday, skyMode: skyMode, lighthouse: lhMode };
   api.season = function () { return { mode: Q.season, phase: snCur }; };
-  api.version = 'v30-wp5';
+  api.version = 'v33-live';
 
   /* ---------------------------------------------------------------- debug HUD (?debug only) */
   var hud = null, hudLines = null;
@@ -7657,10 +7894,10 @@ else window.SunCalc = SunCalc;
     if (!hud || !S) return;
     var E = engine() || {}, pf = E.perf || {}, st = S;
     hudLines.textContent = [
-      st.day + ' ' + st.clock + (st.pinned ? '  [pinned ' + st.look + ']' : '') + '  x' + clk.speed,
-      'alt ' + st.alt.toFixed(1) + '  az ' + st.az.toFixed(0) + (st.am ? ' am' : ''),
+      st.day + ' ' + st.clock + (st.pinned ? '  [pinned ' + st.look + ']' : '') + '  x' + clk.speed + '  [' + st.skyMode + ' lh:' + st.lighthouse + ']',
+      'alt ' + st.alt.toFixed(1) + '  az ' + st.az.toFixed(0) + (st.am ? ' am' : '') + (st.seed !== null ? '  seed ' + st.seed : ''),
       st.look + ' / ' + st.art + ' / ' + st.preset,
-      'moon ' + Math.round(st.moon.phase * 100) + '% f' + st.moon.fraction.toFixed(2) + ' op' + st.moon.op,
+      'moon ' + Math.round(st.moon.phase * 100) + '% f' + st.moon.fraction.toFixed(2) + ' op' + st.moon.op + ' ' + st.moon.mode + (st.moon.alt !== null ? ' alt' + st.moon.alt + ' az' + st.moon.az + ' d' + st.moon.dx + ',' + st.moon.dy + (st.moon.inView ? '' : ' out of view') : ''),
       'star ' + st.starOp + '  lh ' + st.lhOp + '  glint ' + st.glintOp,
       'lamps ' + st.lampsEngraved.map(function (v) { return Math.round(v * 8); }).join('') + '/8  season ' + snCur + (Q.season !== 'live' ? ' [' + Q.season + ']' : ''),
       'sun ' + (st.sun ? st.sun.mode + ' ' + st.sun.x + ',' + st.sun.y : 'none'),
@@ -7686,6 +7923,10 @@ else window.SunCalc = SunCalc;
   win.apselogTime = api;
   win.__setSkyTime = api.setTime;
   init();
+  if (live) {
+    win.addEventListener('load', function () { if (S) guard(function () { gladeDraw(S); }); });
+    setTimeout(function () { if (S) guard(function () { gladeDraw(S); }); }, 250);
+  }
   if (Q.debug) { if (doc.body) hudBuild(); else doc.addEventListener('DOMContentLoaded', hudBuild); }
   schedule();
 })();
@@ -8890,15 +9131,52 @@ else window.SunCalc = SunCalc;
     stars = list;
   }
 
-  function skyPath() {   /* v14: svg units, evenodd: sky above the wall top (y 112) minus the fan, plus the arch's
-                            OPEN sky (inside the soffit ring, r 268 < 275) above the horizon, minus a disc round the moon */
-    var p = new Path2D(), R = 268, dy = 444 - 290, dx = Math.sqrt(R * R - dy * dy);
-    p.rect(-2000, -2000, 6000, 2112);
-    p.moveTo(600 + 120, 112); p.arc(600, 112, 120, 0, Math.PI, true); p.closePath();   /* fan (r 108) + margin: hole */
-    var x0 = 600 - dx, x1 = 600 + dx, a0 = Math.atan2(-dy, x0 - 600), a1 = Math.atan2(-dy, x1 - 600);
-    p.moveTo(x0, 290); p.arc(600, 444, R, a0, a1, false); p.closePath();
-    p.moveTo(748 + 34, 176); p.arc(748, 176, 34, 0, 2 * Math.PI, true); p.closePath();  /* moon: hole */
+  function skyPath() {   /* v33: svg units, evenodd. OPEN sky only (measured from the rendered scene, inset 2.5): above the wall top
+                            (y 104.5 -> 102) minus the fan, plus the main opening and the two side openings above the horizon (y 293 -> 287, clear of the
+                            lighthouse headland) minus the lighthouse tower.
+                            The moon is not a hole here (evenodd made it a star zone on the ring): see eraseMoon(). */
+    var p = new Path2D(), TOP = 102;
+    function arch(cx, cy, R) {
+      var dy = cy - 287, dx = Math.sqrt(R * R - dy * dy);
+      p.moveTo(cx - dx, 287); p.arc(cx, cy, R, Math.atan2(-dy, -dx), Math.atan2(-dy, dx), false); p.closePath();
+    }
+    p.rect(-2000, -2000, 6000, 2000 + TOP);
+    p.moveTo(600 + 115, TOP); p.arc(600, TOP, 115, 0, Math.PI, true); p.closePath();   /* fan (r 110 at its base) + margin: hole */
+    arch(600, 432, 270.8); arch(-73.6, 378.7, 171.9); arch(1273.6, 378.8, 171.9);
+    p.rect(411, 270, 18, 17);   /* lighthouse tower and its lamp glow (x 412-428, y 272-290): hole inside the main opening */
     return p;
+  }
+
+  var MN = null;   /* the moon as drawn: {x, y, r, op} in svg units, or null */
+  function trackMoon() {
+    var g = document.getElementById('v29-moon'), c = g && g.querySelector(':scope > circle'), m = svg.getScreenCTM(), nm = null;
+    if (c && m && m.a) {
+      var r = c.getBoundingClientRect(), op = parseFloat(getComputedStyle(g).opacity);
+      if (r.width > 0 && !(op < 0.02)) nm = { x: ((r.left + r.right) / 2 - m.e) / m.a, y: ((r.top + r.bottom) / 2 - m.f) / m.d, r: r.width / 2 / m.a, op: op > 1 ? 1 : (isNaN(op) ? 1 : op) };
+    }
+    MN = nm;
+  }
+  function cullGlints() {   /* v33: the sea glints sit behind the olive: hide the ones that land on its leaves (point test on the tree's own shapes) */
+    var g = document.getElementById('v13-plant-olive'), gs = wrap.querySelectorAll('.v12g > i'), m = g && g.getScreenCTM();
+    if (!m || !gs.length) return;
+    var inv = m.inverse(), ob = g.getBoundingClientRect(), ps = [].filter.call(g.querySelectorAll('path,circle,ellipse,rect,polygon'), function (s) { return s.getAttribute('fill') !== 'none'; });
+    for (var i = 0; i < gs.length; i++) {
+      var r = gs[i].getBoundingClientRect(), n = 0;
+      if (r.right < ob.left || r.left > ob.right || r.bottom < ob.top || r.top > ob.bottom) continue;
+      for (var f = 0.15; f < 1; f += 0.35) {
+        var p = new DOMPoint(r.left + r.width * f, r.top + r.height / 2).matrixTransform(inv);
+        for (var j = 0; j < ps.length; j++) if (ps[j].isPointInFill(p)) { n++; break; }
+      }
+      if (n >= 1) gs[i].style.display = 'none';
+    }
+  }
+  function eraseMoon() {   /* no star shines through the moon, and its light washes out the faint ones near it */
+    if (!MN) return;
+    var cx = A * MN.x + E, cy = D * MN.y + F, s = Math.abs(A), r0 = (MN.r + 2.5) * s, r1 = MN.r * 2.6 * s, o = MN.op;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r1);
+    g.addColorStop(0, 'rgba(0,0,0,' + o + ')'); g.addColorStop(r0 / r1, 'rgba(0,0,0,' + o + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = g; ctx.fillRect(cx - r1, cy - r1, 2 * r1, 2 * r1); ctx.restore();
   }
 
   function engravedCanvas() {
@@ -8915,7 +9193,7 @@ else window.SunCalc = SunCalc;
     cv.style.left = (er.left - wr.left) + 'px'; cv.style.top = (er.top - wr.top) + 'px';
     cv.style.width = er.width + 'px'; cv.style.height = er.height + 'px';
     A = m.a * k; D = m.d * k; E = (m.e - er.left) * k; F = (m.f - er.top) * k;
-    sky = skyPath();
+    sky = skyPath(); trackMoon();
     return true;
   }
 
@@ -8942,7 +9220,7 @@ else window.SunCalc = SunCalc;
         ctx.fill(shapes[S.shape]);
       }
     }
-    ctx.restore(); ctx.globalAlpha = 1;
+    ctx.restore(); ctx.globalAlpha = 1; eraseMoon();
   }
 
   function check() {
@@ -8974,7 +9252,7 @@ else window.SunCalc = SunCalc;
 
   parseStars();
   var ctl = window.apselogEngrave;
-  if (ctl) { var prev = ctl.onDraw; ctl.onDraw = function (src, st) { if (prev) prev(src, st); sig = ''; check(); }; }
+  if (ctl) { var prev = ctl.onDraw; ctl.onDraw = function (src, st) { if (prev) prev(src, st); cullGlints(); sig = ''; check(); }; }
   addEventListener('resize', function () { sig = ''; });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { check(); start(); } });
   if (window.ResizeObserver) new ResizeObserver(function () { check(); }).observe(wrap);

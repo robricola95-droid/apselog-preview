@@ -8466,8 +8466,12 @@ else window.SunCalc = SunCalc;
             '  vec3 n = normalize(vN);',
             '  if (!gl_FrontFacing) n = -n;',
             '  float lam = max(dot(n, uLight), 0.0);',
-            '  float shade = 0.45 + 0.8 * lam;',
-            '  gl_FragColor = vec4(c.rgb * shade * c.a, c.a);',
+            '  float shade = 0.55 + 0.8 * lam;',
+            '  float edge = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);',
+            '  float glint = pow(max(dot(n, normalize(uLight + vec3(0.0, 0.0, 1.0))), 0.0), 70.0);',
+            '  float a = clamp(c.a + 0.5 * edge + 0.5 * glint, 0.0, 1.0);',
+            '  vec3 lit = c.rgb * shade * a + vec3(1.0, 0.58, 0.24) * 0.28 * edge + vec3(1.0, 0.85, 0.65) * 0.35 * glint;',
+            '  gl_FragColor = vec4(min(lit, vec3(a)), a);',
             '}'].join('\n');
   function program() {
     function sh(type, text) {
@@ -8495,10 +8499,10 @@ else window.SunCalc = SunCalc;
     return t;
   }
 
-  /* canvas size = the burger element, times devicePixelRatio (capped at 3) */
+  /* canvas size = the burger element, times twice the devicePixelRatio (capped at 4) */
   function size() {
     var w = el.clientWidth; if (!w || !canvas) return false;
-    var s = Math.max(1, Math.round(w * Math.min(window.devicePixelRatio || 1, 3)));
+    var s = Math.max(1, Math.round(w * Math.min((window.devicePixelRatio || 1) * 2, 4)));
     if (canvas.width !== s || canvas.height !== s) { canvas.width = s; canvas.height = s; }
     return true;
   }

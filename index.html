@@ -155,7 +155,8 @@ html[data-v29-look] .v12g>b.lmg{transition:filter 2s ease}
 html[data-v29-look="midday"] .v12g>b.lmg,html[data-v29-look="golden"] .v12g>b.lmg,html[data-v29-look="dusk"] .v12g>b.lmg{animation:none}
 html[data-v29-look] .scene-wrap{background:var(--scene-bg,#0b090a)}
 html[data-v29-look] .v12g>.lh{opacity:var(--lh-op,1);transition:opacity 3s ease}
-html[data-v29-look] .v12g>i,html[data-v29-look] .v12g>b.rs{filter:opacity(var(--glint-op,1));transition:filter 2s ease}
+.v12g>i{translate:var(--glint-x,0);filter:opacity(var(--glint-op,1));transition:filter 2s ease}
+html[data-v29-look] .v12g>b.rs{filter:opacity(var(--rs-op,1));transition:filter 2s ease}
 html[data-v29-look] .scene-wrap.v15-ready>canvas.v13sky{opacity:var(--star-op,1);transition:opacity 2s ease}
 html[data-v29-look] .wm a{color:var(--wm-ink,#e8e1d0);text-shadow:var(--wm-shadow,none);transition:color 1.2s ease,text-shadow 1.2s ease}
 html[data-v29-look] .foot{background:linear-gradient(to top,rgba(8,6,5,var(--foot-a,.38)),rgba(8,6,5,0))}
@@ -185,7 +186,7 @@ html[data-lh="iso-6s"] .v12g .lh-w{animation:v33LhWatIso 6s ease-in-out infinite
 @keyframes v33LhWatIso{0%,100%{opacity:.08}45%,55%{opacity:.92}}
 @media(prefers-reduced-motion:reduce){html[data-lh] .v12g .lh-b,html[data-lh] .v12g .lh-w{animation:none;opacity:.3;transform:scale(.82)}html[data-lh] .v12g .lh-r{display:none}}
 /* v33 following sea glade overlay (zero idle rAF, redrawn on sky ticks only) */
-.v33glade{position:absolute;pointer-events:none;z-index:1;display:block}
+.v33glade{position:absolute;pointer-events:none;z-index:3;display:block}
 /* v34 day haze on the far headland (live mode only; element exists only when the time engine makes it) */
 .v34haze{position:absolute;pointer-events:none;z-index:1;transition:opacity 3s ease}
 </style>
@@ -7066,13 +7067,13 @@ for (i = 0; i < 4; i++) { P(hs + 1 + i, 'stop-color', sv_.st[i][0]); P(hs + 1 + 
 P(g, 'cx', sx); P(g, 'cy', sy); P(g, 'r', hr);
 P(d, 'cx', sx); P(d, 'cy', sy); P(d, 'r', fmt(parseFloat(sv_.dr))); P(d, 'fill', sv_.dc); P(d, 'fill-opacity', fmt(parseFloat(sv_.dop)));
 }
-if (!glit) { glit = svg.querySelectorAll('#sea-waves > g, rect[fill*="#g-col"], #g-sm, rect[fill*="#g-sm"]'); }
-var dn = !night && mo.live && alt <= -4, gx = dn ? 734 + mdx : !night && !am && s.sunGlow && state.art !== 'midday' ? s.sunGlow.x : null;
+if (!glit) { glit = svg.querySelectorAll('#sea-waves > g, rect[fill*="#g-col"], #g-sm, rect[fill*="#g-sm"],#v24-sea>[fill*=dp]'); }
+var dn = !night && mo.live && alt <= -4, gx = dn ? 734 + mdx : !night && s.sunGlow ? s.sunGlow.x : null;
 var gk = gx !== null && (gx < 330 || gx > 870) ? 0 : dn ? mo.op * (0.35 + 0.65 * f) : 1;
 glit.forEach(function (e) {
 var c = e.getAttribute('fill'), w = /g-sm/.test(c) ? 0.15 + 0.4 * gk : /g-dp/.test(c) ? 0.45 + 0.55 * gk : -1, t = gx === null || !gk ? null : 'translate(' + fmt(gx - 748) + ' 0)';
 if (w < 0 && put(e, e.id ? 'gradientTransform' : 'transform', t)) { ch = true; }
-if (!e.id && put(e, 'style', w < 0 ? (gk < 1 ? 'opacity:' + fmt(gk) : null) : dn ? 'opacity:' + fmt(w) : null)) { ch = true; }
+if (!e.id && put(e, 'style', w < 0 ? (gk < 1 ? 'opacity:' + fmt(gk) : null) : dn || w === 0.15 ? 'opacity:' + fmt(w) : null)) { ch = true; }
 });
 var op = mo.op === undefined ? 1 : mo.op;
 P(M.moon, 'opacity', op >= 1 ? null : fmt(op));
@@ -7493,7 +7494,7 @@ else window.SunCalc = SunCalc;
   };
   // v32 (Neon): continuous warm-ink twilight from dusk -> blue -> night (INK0/GR0 = unchanged night-v12; INK1/GR1 = warm champagne-sepia blue hour)
   var INK0 = [230, 222, 201], INK1 = [222, 204, 178], GR0 = [15, 12, 11], GR1 = [28, 22, 20];
-  var SCENE_VARS = ['--lmg-0', '--lmg-1', '--lmg-2', '--lmg-3', '--lmg-4', '--lmg-5', '--lmg-6', '--lmg-7', '--lmg-8', '--lh-op', '--glint-op', '--star-op'];
+  var SCENE_VARS = ['--lmg-0', '--lmg-1', '--lmg-2', '--lmg-3', '--lmg-4', '--lmg-5', '--lmg-6', '--lmg-7', '--lmg-8', '--lh-op', '--glint-op', '--star-op', '--rs-op'];
   var ROOT_VARS = ['--wm-ink', '--wm-shadow', '--foot-a', '--scene-bg'];
 
   /* ---------------------------------------------------------------- small maths */
@@ -7742,8 +7743,8 @@ else window.SunCalc = SunCalc;
     if (useLive) {
       starK = r2(sstep(alt, FADE.stars[0], FADE.stars[1]));
       starOp = q05(sstep(alt, FADE.starsCanvas[0], FADE.starsCanvas[1]));
-      // v36: the moon-path glints have a fixed place (x 712..800): only when the moon stands over them
-      glintOp = q05(sstep(alt, FADE.glints[0], FADE.glints[1]) * (moon.inView ? moon.op * (1 - sstep(Math.abs(MOON0[0] + moon.dx - 756), 30, 60)) : 0));
+      // v37.3: the twinkling moon-path glints travel with the moon (gladeDraw sets --glint-x); they fade out before they would leave the arch
+      glintOp = q05(sstep(alt, FADE.glints[0], FADE.glints[1]) * (moon.inView ? moon.op * (0.35 + 0.65 * moon.fraction) * (1 - sstep(Math.abs(MOON0[0] + moon.dx - 600), 190, 230)) : 0));
       lhOp = q05(sstep(alt, FADE.lighthouse[0], FADE.lighthouse[1]));
     }
     // v30 (Opus B): each lamp brightens smoothly in rank order from alt +0.5 - 0.3 rank over 2.0 deg, so the nine lamps warm up
@@ -7763,7 +7764,7 @@ else window.SunCalc = SunCalc;
     if (look !== 'night') {
       var sc = {}, rt = {}, ch = CHROME[look] || CHROME.blue;
       for (i = 0; i < 9; i++) sc['--lmg-' + i] = num(q05(gb + (1 - gb) * lamps[i]));
-      sc['--lh-op'] = num(lhOp); sc['--glint-op'] = num(glintOp); sc['--star-op'] = num(starOp);
+      sc['--lh-op'] = num(lhOp); sc['--glint-op'] = num(glintOp); sc['--star-op'] = num(starOp); sc['--rs-op'] = num(q05(sstep(alt, FADE.glints[0], FADE.glints[1])));
       rt['--wm-ink'] = ch.ink; rt['--wm-shadow'] = ch.shadow; rt['--foot-a'] = ch.foot; rt['--scene-bg'] = CFG.bg[look];
       css = { scene: sc, root: rt };
     }
@@ -7864,7 +7865,8 @@ else window.SunCalc = SunCalc;
   }
   function applyCss(st) {
     var css = st.css;
-    setVars(wrap, SCENE_VARS, css && css.scene, 's');
+    // the full night look has no css of its own, but its glints must still know whether there is a moon
+    setVars(wrap, SCENE_VARS, css ? css.scene : { '--glint-op': num(st.glintOp) }, 's');
     setVars(root, ROOT_VARS, css && css.root, 'r');
     if (css) { if (root.getAttribute('data-v29-look') !== st.look) root.setAttribute('data-v29-look', st.look); }
     else if (root.hasAttribute('data-v29-look')) root.removeAttribute('data-v29-look');
@@ -7881,12 +7883,19 @@ else window.SunCalc = SunCalc;
     if (!gladeSvg) return;
     var m = gladeSvg.getScreenCTM(); if (!m || !(m.a > 0)) return;
     var wr = wrap.getBoundingClientRect(); if (!(wr.width > 0 && wr.height > 0)) return;
+    wrap.style.setProperty('--glint-x', (m.a * (st.moon && st.moon.inView ? MOON0[0] + st.moon.dx - 756 : 0)).toFixed(1) + 'px');
     if (!gladeCv) {
       gladeCv = doc.createElement('canvas'); gladeCv.className = 'v33glade'; gladeCv.setAttribute('aria-hidden', 'true'); gladeCv.dataset.v12 = '1';
       wrap.appendChild(gladeCv);
       if (win.ResizeObserver) new win.ResizeObserver(function () { if (S) gladeDraw(S); }).observe(wrap);
     }
-    var x0 = m.a * 304 + m.e - wr.left, x1 = m.a * 896 + m.e - wr.left;
+    // v37.3: the body that lights the sea, and the arch it stands in: [centre x, centre y, radius] of the opening. The drawn column
+    // (setSky) lives in the main arch only, and not in the midday art, so the glade is strong where there is no drawn column
+    var isSun = !!(st.sun && st.alt > -2 && st.alt < 34), isMoon = !isSun && st.moon && st.moon.op > 0.05 && st.moon.inView && st.moon.x !== null;
+    var bx = isSun ? st.sun.x : isMoon ? MOON0[0] + st.moon.dx : null;
+    var A = bx === null || (bx > 300 && bx < 900) ? [600, 444, 262] : bx > -345 && bx < 135 ? [-105, 414, 219] : bx > 1065 && bx < 1545 ? [1305, 414, 219] : null;
+    if (!A) { bx = null; A = [600, 444, 262]; }
+    var x0 = m.a * (A[0] - A[2]) + m.e - wr.left, x1 = m.a * (A[0] + A[2]) + m.e - wr.left;
     var y0 = m.d * 294 + m.f - wr.top, y1 = m.d * 372 + m.f - wr.top;
     var cw = Math.max(1, Math.round(x1 - x0)), ch = Math.max(1, Math.round(y1 - y0));
     var dpr = Math.min(2, win.devicePixelRatio || 1), W = Math.round(cw * dpr), H = Math.round(ch * dpr);
@@ -7894,17 +7903,15 @@ else window.SunCalc = SunCalc;
     gladeCv.style.cssText = 'left:' + x0.toFixed(1) + 'px;top:' + y0.toFixed(1) + 'px;width:' + cw + 'px;height:' + ch + 'px';
     var g = gladeCv.getContext('2d'); g.clearRect(0, 0, W, H);
     // pick active body for sea reflection: sun when low/mid in front of arch, else moon when up & in view
-    var bx = null, col = null, str = 0;
-    if (st.sun && st.alt > -2 && st.alt < 34 && st.sun.x > 260 && st.sun.x < 940) {
-      bx = st.sun.x;
+    var col = null, str = 0, side = A[0] !== 600;
+    if (bx !== null && isSun) {
       var low = sstep(st.alt, -2, 1.5) * (1 - 0.65 * sstep(st.alt, 9, 32));
       col = st.alt < 8 ? '255,212,148' : '255,238,200';
-      str = 0.42 * low;
-    } else if (st.moon && st.moon.op > 0.05 && st.moon.inView && st.moon.x !== null && st.moon.x > 260 && st.moon.x < 940) {
-      bx = MOON0[0] + st.moon.dx;
+      str = (side || st.look === 'midday' ? 0.42 : 0.12) * low;
+    } else if (bx !== null) {
       col = '232,226,210';
       // v36: the drawn column now follows the moon too, so this stays a subtle extra everywhere
-      str = st.moon.op * (0.22 + 0.78 * st.moon.fraction) * 0.12;
+      str = st.moon.op * (0.22 + 0.78 * st.moon.fraction) * (side ? 0.5 : 0.12);
     }
     if (bx === null || str < 0.02) return;
     var sx = function (u) { return (m.a * u + m.e - wr.left - x0) * dpr; };
@@ -7912,8 +7919,7 @@ else window.SunCalc = SunCalc;
     g.save();
     // clip to the main arch opening above the railing
     g.beginPath();
-    g.arc(sx(600), sy(444), 286 * m.a * dpr, Math.PI, Math.PI * 2, false);
-    g.rect(sx(314), sy(294), (886 - 314) * m.a * dpr, (370 - 294) * m.d * dpr);
+    g.arc(sx(A[0]), sy(A[1]), A[2] * m.a * dpr, Math.PI, Math.PI * 2, false);
     g.clip();
     var E = engine(), P = Math.max(2, (E && E.grid && E.grid.P) ? E.grid.P * (dpr / (win.devicePixelRatio || 1)) : Math.round(2 * dpr));
     var cx = sx(bx), rows = Math.floor(H / P), r, yy, hw, a, seed = ((Math.round(bx) * 2654435761) >>> 0) || 1;
@@ -7961,7 +7967,7 @@ else window.SunCalc = SunCalc;
     var mk = 'radial-gradient(circle at ' + ac[0].toFixed(1) + 'px ' + ac[1].toFixed(1) + 'px,#000 ' + (262 * u).toFixed(1) + 'px,transparent ' + (272 * u).toFixed(1) + 'px)';
     hazeEl.style.cssText = 'display:block;left:' + x0.toFixed(1) + 'px;top:' + y0.toFixed(1) + 'px;width:' + (x1 - x0).toFixed(1) + 'px;height:' + (y1 - y0).toFixed(1) + 'px;opacity:' + op +
       ';background:linear-gradient(to bottom,rgba(' + c + ',0),rgb(' + c + ') 40%);mix-blend-mode:lighten' +
-      ';-webkit-mask-image:' + mk + ';mask-image:' + mk;
+      ';-webkit-mask-image:' + mk + ';mask-image:' + mk + ',linear-gradient(to right,transparent,#000 22%,#000 78%,transparent);mask-composite:intersect';
   }
 
   /* ---------------------------------------------------------------- applying a state (API.md section 4) */

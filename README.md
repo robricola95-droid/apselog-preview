@@ -3,7 +3,7 @@
 **What this is:** a public preview link for apselog.com, hosted free on GitHub Pages so it can be opened on a phone. Not the real site, and hidden from search engines.
 
 ## What's inside
-- `index.html`, `art\`, `assets\` - a copy of the preview build in `Projects\apselog\site\` (v37: the live full day, sea light that follows the real sun and moon, brighter mug, plus the art gallery)
+- `index.html`, `art\`, `assets\` - a copy of the preview build in `Projects\apselog\site\` (v37.1: the live full day, sea light that follows the real sun and moon, plus the art gallery)
 - `versions\` - older design versions for comparing; open /versions/
 - `_old\` - earlier copies of index.html
 - `.nojekyll` - tells GitHub Pages to serve the files as they are

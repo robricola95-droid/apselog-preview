@@ -51,7 +51,7 @@
     a.setAttribute('aria-label', 'Picture ' + (i + 1));
     place(a, pos[i]);
     im.alt = ''; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
-    im.onload = function () { im.classList.add('in'); measure(i, im); };
+    im.onload = function () { im.classList.add('in'); if (live[i] === a) measure(i, im); };   // the wall may have been rebuilt since: then i is another picture
     a.appendChild(im);
     detail(i).then(function (it) {
       if (live[i] !== a) return;

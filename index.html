@@ -6660,7 +6660,7 @@ html[data-v29-look="golden"] .bg-burger canvas{filter:brightness(1.2) saturate(1
     return el;
   }
 
-  root.Engrave = { DEFAULTS: DEFAULTS, process: C.process, snapshotSvg: snapshotSvg, attach: attach, panel: panel, merge: merge, pitchPx: pitchPx, version: '3.2' };
+  root.Engrave = { get coreSrc() { return engraveCore.toString(); }, DEFAULTS: DEFAULTS, process: C.process, snapshotSvg: snapshotSvg, attach: attach, panel: panel, merge: merge, pitchPx: pitchPx, version: '3.2' };
 })(window);
 
 </script>
@@ -9580,6 +9580,24 @@ else window.SunCalc = SunCalc;
     try { sessionStorage.setItem('apselog-wall', l); } catch (e) {}
   }
   tell(); document.addEventListener('apselog:time', tell); addEventListener('pagehide', tell);
+})();
+</script>
+<script id="v38-cats-loader">
+(function () {
+  var wrap = document.querySelector('.scene-wrap'), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), wait = 0;
+  if (!wrap || !window.MutationObserver) return;
+  function add() {
+    wait = 0;
+    if (document.getElementById('v38-cats') || (still && still.matches)) return;
+    var s = document.createElement('script'); s.id = 'v38-cats'; s.src = 'assets/cats/living-cats.js?v=2ebbff043d'; document.body.appendChild(s);
+  }
+  function soon() {
+    if (wait || !wrap.classList.contains('v15-ready') || (still && still.matches)) return;
+    wait = 1; if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 4000 }); else setTimeout(add, 1200);
+  }
+  new MutationObserver(soon).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+  if (still && still.addEventListener) still.addEventListener('change', soon);
+  soon();
 })();
 </script>
 </body>
